@@ -53,17 +53,17 @@ function table(id,records,empty){
   const tr=body.insertRow()
   row.forEach(value=>tr.insertCell().textContent=value)
   if(id!=='moves')continue
-  tr.cells[1].className=row[1]==='Conversión'?'conversion':row[1]==='Ingreso'?'income':'out'
-  if(row[1]==='Despacho'){
+  tr.cells[2].className=row[2]==='Conversión'?'conversion':row[2]==='Ingreso'?'income':'out'
+  if(row[2]==='Despacho'){
    tr.lastChild.className='out'
    const ticket=filtered[tr.sectionRowIndex].order
    if(ticket){
-    const link=make('a',row[2])
+    const link=make('a',row[3])
     link.href='./index.html?hoja='+ticket.no
     link.target='_blank'
     link.rel='noopener'
     link.title='Abrir comprobante'
-    tr.cells[2].replaceChildren(link)
+    tr.cells[3].replaceChildren(link)
    }
   }
  }
@@ -91,8 +91,8 @@ function filter(){
  const delta=side==='yes'?converted:side==='no'?-converted:0
  const outgoing=filtered.reduce((s,r)=>s-Math.min(0,r.g),0)
  get('summary').replaceChildren(...[filtered.length+' movimientos','Ingresos '+kg(incoming),'Despachos '+kg(outgoing),...(converted?['Convertidos '+kg(converted)]:[]),'Variación '+kg(incoming-outgoing+delta)].map(s=>make('b',s)))
- get('csv').disabled=!filtered.length
- table('moves',filtered.map(r=>[new Date(r.at).toLocaleString('es-AR',{hourCycle:'h23'}),movement(r),r.order?Inventory.number(r.order.root)+' / '+Inventory.number(r.order.no):'—',r.grain,r.name,stateLabel(r),r.farm||'—',r.lot||'—',r.contractor||'—',r.operator||'—',r.sender||'—',kg(r.g)]),invalid?'La fecha inicial debe ser anterior o igual a la final.':'Sin movimientos para mostrar.')
+ get('excel').disabled=!!invalid||!rows.length
+ table('moves',filtered.map(r=>[new Date(r.at).toLocaleDateString('es-AR'),new Date(r.at).toLocaleTimeString('es-AR',{hourCycle:'h23'}),movement(r),r.order?Inventory.number(r.order.root)+' / '+Inventory.number(r.order.no):'—',r.grain,r.name,stateLabel(r),r.farm||'—',r.lot||'—',r.contractor||'—',r.operator||'—',r.sender||'—',kg(r.g)]),invalid?'La fecha inicial debe ser anterior o igual a la final.':'Sin movimientos para mostrar.')
  drawSelection()
 }
 const filters=['from','to','type','filter','moveTreatment']
@@ -177,12 +177,16 @@ get('file').onchange=async e=>{
  }catch(err){show('No se importó el respaldo. '+err.message,true)}
  finally{e.target.value=''}
 }
-get('csv').onclick=()=>{
- const escape=x=>'"'+String(x??'').replace(/^[\s]*[=+@-]/,"'$&").replaceAll('"','""')+'"'
- const data=filtered.map(r=>[new Date(r.at).toLocaleString('es-AR',{hourCycle:'h23'}),movement(r),r.order?.root,r.order?.no,r.grain,r.name,stateLabel(r),r.farm,r.lot,r.contractor,r.operator,r.sender,String(Math.abs(r.g)/1000).replace('.',',')])
- download('Movimientos.csv','text/csv;charset=utf-8','\uFEFFFecha;Movimiento;Orden;Hoja;Grano;Variedad;Estado;Campo;Lote;Contratista;Tolvero;Despachante;Kg\r\n'+data.map(row=>row.map(escape).join(';')).join('\r\n'))
+get('excel').onclick=()=>{
+ try{
+  const now=new Date()
+  const to=get('to').value||localDay(now)
+  const selection=['type','moveTreatment','filter'].filter(id=>get(id).value)
+   .map(id=>get(id).selectedOptions[0].textContent).join(' / ')
+  const data=stockWorkbook(rows,filtered,get('from').value,to,now,selection)
+  download('Balance-semillas-'+to+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',data)
+ }catch(err){show('No se pudo generar el Excel. '+err.message,true)}
 }
-
 
 const selected=new Set()
 let before=[],deleting=false,lastChange=null

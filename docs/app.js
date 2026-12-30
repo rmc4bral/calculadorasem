@@ -207,8 +207,8 @@ function preparePrint(){
   if(!per||!g||g%per)return ''
   return fmt(g/per,0)+(g===per?' Big Bag':' Big Bags')
  }
- const title='Orden de Despacho'+(root?' N° '+receiptNumber(root):'')
- text(title,42,62,22,389,ink,false,true)
+ const title='ORDEN DE DESPACHO'+(root?' N° '+receiptNumber(root):'')
+ text(title,42,62,17,389,ink,false,true)
  text(ticket?'Hoja N° '+receiptNumber(ticket.order.no):'Borrador '+draft+' · Sin registrar',42,82,10,350,muted)
  text(now.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'}),553,53,11,110,ink,true)
  text(now.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),553,70,10,100,muted,true)

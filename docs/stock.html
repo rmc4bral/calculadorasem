@@ -1,6 +1,6 @@
 <!doctype html><html lang="es-AR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stock de semillas</title><link rel="stylesheet" href="ui.css?v=1"><link rel="stylesheet" href="stock.css?v=9"></head>
+<title>Stock de semillas</title><link rel="stylesheet" href="ui.css?v=1"><link rel="stylesheet" href="stock.css?v=10"></head>
 <body><main>
 <header><div><h1>Stock de semillas</h1></div>
 <div class="tools"><button id="backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Guardar respaldo</button><button id="restore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7M12 7v6l3 2"/></svg>Restaurar</button><input hidden type="file" id="file" accept=".json,application/json"></div></header>
@@ -38,7 +38,7 @@
 <div role="group" id="chart" aria-label="Stock en kilogramos por tipo de grano"></div>
 <div class="scroll holdings"><table><thead><tr><th>Grano</th><th>Variedad</th><th>Estado</th><th>Stock</th></tr></thead><tbody id="list"></tbody></table></div>
 </section></div>
-<section class="history"><div class="title"><h2>Movimientos</h2><button id="csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v5h16v-5M8 12l4 4 4-4M12 16V3"/></svg>Exportar CSV</button></div>
+<section class="history"><div class="title"><h2>Movimientos</h2><button id="excel" title="Balance por fechas y detalle de movimientos filtrados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v5h16v-5M8 12l4 4 4-4M12 16V3"/></svg>Descargar Excel</button></div>
 <div class="filters"><label>Desde<input type="date" id="from"></label><label>Hasta<input type="date" id="to"></label>
 <label>Movimiento<select id="type"><option value="">Todos</option><option>Ingresos</option><option>Despachos</option><option>Conversiones</option></select></label>
 <label>Inoculación<select id="moveTreatment"><option value="">Todas</option><option value="yes">Inoculadas</option><option value="no">Crudas</option></select></label>
@@ -48,7 +48,7 @@
 <b id="count"></b><button id="deselect" hidden>Quitar selección</button>
 <button id="edit" class="icon" title="Editar movimientos seleccionados" aria-label="Editar movimientos seleccionados" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l4 4M4 20l5-1 12-12a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15z"/></svg></button><button id="remove" class="icon" title="Borrar movimientos seleccionados" aria-label="Borrar movimientos seleccionados" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></div></div>
 <div class="result" role="status"><span id="result"></span> <button id="undo" hidden>Deshacer</button></div>
-<div class="scroll"><table><thead><tr><th class="pick"><input type="checkbox" id="all" aria-label="Seleccionar todos los movimientos filtrados" title="Seleccionar todos los movimientos filtrados"></th><th>Fecha y hora</th><th>Movimiento</th><th>Orden / Hoja</th><th>Grano</th><th>Variedad</th><th>Estado</th><th>Campo</th><th>Lote</th><th>Contratista</th><th>Tolvero</th><th>Despachante</th><th>Cantidad</th></tr></thead><tbody id="moves"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th class="pick"><input type="checkbox" id="all" aria-label="Seleccionar todos los movimientos filtrados" title="Seleccionar todos los movimientos filtrados"></th><th>Fecha</th><th>Hora</th><th>Movimiento</th><th>Orden / Hoja</th><th>Grano</th><th>Variedad</th><th>Estado</th><th>Campo</th><th>Lote</th><th>Contratista</th><th>Tolvero</th><th>Despachante</th><th>Cantidad</th></tr></thead><tbody id="moves"></tbody></table></div>
 </section></main>
 <dialog id="review" aria-labelledby="heading">
 <form id="correction">
@@ -57,4 +57,4 @@
 <div class="bottom"><span id="problem" role="alert" class="error"></span>
 <button type="button" id="cancel">Cancelar</button><button type="submit" id="apply"></button></div>
 </form></dialog>
-<script src="inventory.js?v=4"></script><script src="stock.js?v=9"></script></body></html>
+<script src="inventory.js?v=4"></script><script src="excel.js?v=1"></script><script src="stock.js?v=10"></script></body></html>
