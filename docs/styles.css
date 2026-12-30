@@ -166,3 +166,10 @@
  .pendingTitle{margin-bottom:5px}
  #pending th,#pending td{padding:5px 7px}
 }
+@media screen{
+ .bagMode{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px}
+ .bagMode #bagHint{margin:0}
+ #autoBag{height:26px;min-height:26px;padding:0 9px;font-size:12px}
+ #autoBag[aria-pressed=true]{background:#e1eee9;color:#165644}
+ #autoBag[aria-pressed=false]{border-color:var(--accent);color:var(--accent)}
+}
