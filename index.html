@@ -85,7 +85,7 @@ select{font:inherit;color:inherit;background:#eff2ec;border:1px solid #ccd6ca;pa
  main{max-width:none;margin:0 auto;padding:clamp(6px,1.6vh,20px) 1.35vw}
  header{margin-bottom:clamp(10px,2vh,22px)}
  h1{font-size:clamp(24px,3vw,34px)}
- section{gap:1vw;display:grid;grid-template-columns:1fr .96fr 1.1fr}
+ section{gap:1vw;display:grid;grid-template-columns:1fr 1.10fr 1fr}
  form,.hero{padding:clamp(12px,1.3vw,22px)}
  form{overflow:visible}
  h2{margin-bottom:clamp(10px,1.6vh,18px)}
@@ -139,7 +139,7 @@ select{font:inherit;color:inherit;background:#eff2ec;border:1px solid #ccd6ca;pa
 @media screen and (min-width:760px) and (max-width:1100px){
  form,.hero{padding:10px}
  main{padding-inline:8px}
- section{grid-template-columns:1fr 1fr 1.04fr}
+ section{grid-template-columns:1fr 1.04fr 1fr}
  h2{font-size:17px}
  nav button,.actions button,#copyQty,.pair label{font-size:12px}
  label,aside>article,aside>div article{font-size:13px}
@@ -171,9 +171,36 @@ select{font:inherit;color:inherit;background:#eff2ec;border:1px solid #ccd6ca;pa
  #actual{margin-bottom:6px}
  .actions button{padding-block:7px}
 }
+@media screen and (min-width:760px){
+ section{width:95%;margin-inline:auto;min-height:min(83vh,920px)}
+ header{margin-bottom:clamp(6px,calc(6.9vh - 43px),32px)}
+ #sowing{display:flex;flex-direction:column}
+ #sowing>label,#sowing>.pair,#delivery>label{margin-top:auto;padding-top:6px}
+ #sowing .pair label{margin-top:0}
+ #delivery #copyQty{margin-top:auto}
+ #delivery #actual{margin:8px 0;text-align:center}
+ .actions{padding-top:5px}
+ .hero{height:clamp(104px,23vh,245px);}
+
+ .hero b{line-height:1.1}
+}
+@media screen and (min-width:1101px) and (min-height:620px){
+ form,.hero{padding:clamp(16px,1.55vw,32px)}
+ h2{font-size:clamp(20px,1.45vw,28px)}
+ input,#delivery input{padding:clamp(8px,1.5vh,18px) 12px;font-size:clamp(17px,1.12vw,22px)}
+ label,#weightRow,aside>article,.hero,aside>div article{font-size:clamp(15px,1vw,19px)}
+ nav button,.actions button,#copyQty,#printTicket{font-size:clamp(14px,.96vw,18px);padding-block:clamp(9px,1.45vh,17px)}
+ small,#dispatch{font-size:clamp(13px,.87vw,16px)}
+ .hero b{font-size:clamp(40px,3.2vw,62px)}
+ aside>div:nth-child(2){padding:2.6vh 1.55vw!important}
+}
+@media screen and (max-width:1100px) and (min-width:760px){
+ section{width:100%}
+ #delivery label:first-of-type{margin-top:auto}
+}
 @media screen and (max-width:759px){
- section{grid-template-columns:1fr 1fr;gap:14px}
- aside{grid-column:1/-1}
+ section{display:flex;flex-direction:column;gap:14px}
+
  .hero svg{max-width:360px}
  header{flex-wrap:wrap;gap:5px}
  header button{padding:6px}
@@ -194,13 +221,17 @@ select{font:inherit;color:inherit;background:#eff2ec;border:1px solid #ccd6ca;pa
 </head>
 <body>
 <main><header><svg width="43" height="43" viewBox="0 0 44 44" fill="#236142"><path d="M20 39V25Q19 8 41 5Q41 23 24 25V39M20 31Q1 30 2 13Q19 14 20 31"/></svg><h1>Calculadora de siembra</h1><button onclick="document.getElementById('help').showModal()">Cómo se calcula</button><button id="reset">↺ Restablecer</button></header>
-<section><div class="paper heading"><b>Despacho de semillas</b><time id=stamp></time></div><form onsubmit="return false"><h2>Datos de siembra</h2>
+<section><div class="paper heading"><b>Despacho de semillas</b><time id=stamp></time></div><form id="sowing" onsubmit="return false"><h2>Datos de siembra</h2>
 <nav><button type=button aria-pressed=true>Por hectárea</button><button type=button aria-pressed=false>Por metro</button></nav>
 <label for=d>Densidad de siembra</label><div class=field><input id=d inputmode=decimal value="247.000"><span id=u>sem/ha</span></div>
 <label for=s>Distancia entre surcos</label><div class=field><input id=s inputmode=decimal value="52,5">cm</div>
 <label id=weightRow for=method>Calcular con<select id=method><option value=rate>Kg/ha</option><option value=pms>PMS (g)</option></select></label>
 <div class=field><input id=p aria-label="Kilos por hectárea" inputmode=decimal value="42"><span id=weightUnit>kg/ha</span></div><small id=hint>La dosis en kg/ha queda fija aunque cambies la densidad.</small>
 <div class="pair"><div><label for=a>Superficie del lote</label><div class=field><input id=a inputmode=decimal value="10">ha</div></div><div><label for=b>Kg por Big Bag</label><div class=field><input id=b inputmode=decimal value="1000">kg</div></div></div><div id=msg role=alert></div></form>
+<aside aria-live=polite><div class=hero>Total de semillas para el lote<br><b id=t></b> <span>kg</span>
+<svg viewBox="0 0 500 104" preserveAspectRatio="none"><circle cx="414" cy="55" r="34" fill="#e3f696"/><path fill="#629563" d="M0 69Q80 30 180 57T335 58Q410 32 500 42V104H0"/><path fill="#377655" d="M0 50Q150 50 300 104H0M190 104Q320 58 500 54V104"/><path stroke="#abd178" stroke-width="4" fill="none" d="M0 62Q120 60 251 110M0 73Q100 72 179 110M0 86L97 109M266 105Q340 71 500 60M321 106Q390 76 500 69M390 106Q433 87 500 80M457 106L500 94"/><path fill="#194d38" d="M312 62l9-36 9 36m-4 0 7-26 8 25M450 45l8-34 9 34"/></svg></div>
+<div style="background:#e5f2d8;padding:18px 26px"><article style="padding:0;margin:0;border:0;font-weight:bold">Big Bags a despachar<strong style="font-size:28px" id=bags></strong></article><small style="color:#24543c;margin-top:4px" id=dispatch></small></div>
+<article>Semillas por hectárea<strong id=h></strong></article><article>Semillas por metro<strong id=m></strong></article><article>Kilos por hectárea<strong id=k></strong></article><article>Distancia entre semillas<strong id=e></strong></article><article>Semillas en el lote<strong id=n></strong></article></aside>
 <form id="delivery" onsubmit="return false" autocomplete="off">
 <h2>Datos de despacho</h2>
 <label for="lot">N° de lote</label>
@@ -217,10 +248,7 @@ select{font:inherit;color:inherit;background:#eff2ec;border:1px solid #ccd6ca;pa
 <button type="button" id="pdfTicket">Descargar PDF</button>
 </div>
 </form>
-<aside aria-live=polite><div class=hero>Total de semillas para el lote<br><b id=t></b> <span>kg</span>
-<svg viewBox="0 0 500 104" preserveAspectRatio="none"><circle cx="414" cy="55" r="34" fill="#e3f696"/><path fill="#629563" d="M0 69Q80 30 180 57T335 58Q410 32 500 42V104H0"/><path fill="#377655" d="M0 50Q150 50 300 104H0M190 104Q320 58 500 54V104"/><path stroke="#abd178" stroke-width="4" fill="none" d="M0 62Q120 60 251 110M0 73Q100 72 179 110M0 86L97 109M266 105Q340 71 500 60M321 106Q390 76 500 69M390 106Q433 87 500 80M457 106L500 94"/><path fill="#194d38" d="M312 62l9-36 9 36m-4 0 7-26 8 25M450 45l8-34 9 34"/></svg></div>
-<div style="background:#e5f2d8;padding:18px 26px"><article style="padding:0;margin:0;border:0;font-weight:bold">Big Bags a despachar<strong style="font-size:28px" id=bags></strong></article><small style="color:#24543c;margin-top:4px" id=dispatch></small></div>
-<article>Semillas por hectárea<strong id=h></strong></article><article>Semillas por metro<strong id=m></strong></article><article>Kilos por hectárea<strong id=k></strong></article><article>Distancia entre semillas<strong id=e></strong></article><article>Semillas en el lote<strong id=n></strong></article></aside></section>
+</section>
 <div class="paper manual">
 <h2>Registro de retiro</h2>
 <div class=record>N° de lote<strong id=printLot></strong></div>

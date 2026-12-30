@@ -78,7 +78,7 @@ select{font:inherit;color:inherit;background:#eff2ec;border:1px solid #ccd6ca;pa
  main{max-width:none;margin:0 auto;padding:clamp(6px,1.6vh,20px) 1.35vw}
  header{margin-bottom:clamp(10px,2vh,22px)}
  h1{font-size:clamp(24px,3vw,34px)}
- section{gap:1vw;display:grid;grid-template-columns:1fr .96fr 1.1fr}
+ section{gap:1vw;display:grid;grid-template-columns:1fr 1.10fr 1fr}
  form,.hero{padding:clamp(12px,1.3vw,22px)}
  form{overflow:visible}
  h2{margin-bottom:clamp(10px,1.6vh,18px)}
@@ -132,7 +132,7 @@ select{font:inherit;color:inherit;background:#eff2ec;border:1px solid #ccd6ca;pa
 @media screen and (min-width:760px) and (max-width:1100px){
  form,.hero{padding:10px}
  main{padding-inline:8px}
- section{grid-template-columns:1fr 1fr 1.04fr}
+ section{grid-template-columns:1fr 1.04fr 1fr}
  h2{font-size:17px}
  nav button,.actions button,#copyQty,.pair label{font-size:12px}
  label,aside>article,aside>div article{font-size:13px}
@@ -164,9 +164,36 @@ select{font:inherit;color:inherit;background:#eff2ec;border:1px solid #ccd6ca;pa
  #actual{margin-bottom:6px}
  .actions button{padding-block:7px}
 }
+@media screen and (min-width:760px){
+ section{width:95%;margin-inline:auto;min-height:min(83vh,920px)}
+ header{margin-bottom:clamp(6px,calc(6.9vh - 43px),32px)}
+ #sowing{display:flex;flex-direction:column}
+ #sowing>label,#sowing>.pair,#delivery>label{margin-top:auto;padding-top:6px}
+ #sowing .pair label{margin-top:0}
+ #delivery #copyQty{margin-top:auto}
+ #delivery #actual{margin:8px 0;text-align:center}
+ .actions{padding-top:5px}
+ .hero{height:clamp(104px,23vh,245px);}
+
+ .hero b{line-height:1.1}
+}
+@media screen and (min-width:1101px) and (min-height:620px){
+ form,.hero{padding:clamp(16px,1.55vw,32px)}
+ h2{font-size:clamp(20px,1.45vw,28px)}
+ input,#delivery input{padding:clamp(8px,1.5vh,18px) 12px;font-size:clamp(17px,1.12vw,22px)}
+ label,#weightRow,aside>article,.hero,aside>div article{font-size:clamp(15px,1vw,19px)}
+ nav button,.actions button,#copyQty,#printTicket{font-size:clamp(14px,.96vw,18px);padding-block:clamp(9px,1.45vh,17px)}
+ small,#dispatch{font-size:clamp(13px,.87vw,16px)}
+ .hero b{font-size:clamp(40px,3.2vw,62px)}
+ aside>div:nth-child(2){padding:2.6vh 1.55vw!important}
+}
+@media screen and (max-width:1100px) and (min-width:760px){
+ section{width:100%}
+ #delivery label:first-of-type{margin-top:auto}
+}
 @media screen and (max-width:759px){
- section{grid-template-columns:1fr 1fr;gap:14px}
- aside{grid-column:1/-1}
+ section{display:flex;flex-direction:column;gap:14px}
+
  .hero svg{max-width:360px}
  header{flex-wrap:wrap;gap:5px}
  header button{padding:6px}
