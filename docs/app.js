@@ -1,4 +1,5 @@
-const el=id=>document.getElementById(id),buttons=document.querySelectorAll('nav button'),fmt=(v,d=2)=>v>0&&isFinite(v)?v.toLocaleString('es-AR',{maximumFractionDigits:d}):'—'
+const el=id=>document.getElementById(id),buttons=document.querySelectorAll('#density button'),fmt=(v,d=2)=>v>0&&isFinite(v)?v.toLocaleString('es-AR',{maximumFractionDigits:d}):'—'
+let method='rate'
 let mode=0,exact=null,H,M
 function read(id){
 let input=el(id),x=input.value.trim()
@@ -14,7 +15,7 @@ let suggestedBags, suggestedKg
 function calc(){
 let D=exact??read('d'),S=read('s'),P=read('p'),A=read('a')
 H=mode?D*1e6/S:D;M=mode?D:D*S/1e6
-let K=el('method').value==='rate'?P:H*P/1e6
+let K=method==='rate'?P:H*P/1e6
 let capacity=read('b'), total=K*A, ratio=total/capacity
 let bags=Math.ceil(ratio-Number.EPSILON*ratio*3)
 let valid=Number.isSafeInteger(bags)&&bags>0
@@ -40,15 +41,21 @@ buttons.forEach((b,i)=>b.onclick=()=>{if(i!==mode)select(i,i?M:H)})
 document.querySelectorAll('form:first-of-type input').forEach(f=>{f.onfocus=()=>f.select();f.oninput=()=>{if(f.id==='d')exact=null;calc()}})
 let values={rate:'42',pms:'170'}
 function showWeight(){
-const key=el('method').value, direct=key==='rate'
+weightButtons.forEach(button=>button.setAttribute('aria-pressed',button.dataset.method===method))
+const key=method, direct=key==='rate'
 el('p').value=values[key]
 el('p').setAttribute('aria-label',direct?'Kilos por hectárea':'Peso de mil semillas en gramos')
 el('weightUnit').textContent=direct?'kg/ha':'g'
 el('hint').textContent=direct?'La dosis en kg/ha queda fija aunque cambies la densidad.':'Ingresá el peso de mil semillas de la variedad que vas a sembrar.'
 }
-el('p').oninput=()=>{values[el('method').value]=el('p').value;calc()}
-el('method').onchange=()=>{showWeight();calc()}
-el('reset').onclick=()=>{document.querySelector('form').reset();el('delivery').reset();values={rate:'42',pms:'170'};showWeight();select(0,247000)}
+el('p').oninput=()=>{values[method]=el('p').value;calc()}
+const weightButtons=document.querySelectorAll('#weightRow button')
+weightButtons.forEach(button=>button.onclick=()=>{
+ method=button.dataset.method
+ showWeight()
+ calc()
+})
+el('reset').onclick=()=>{document.querySelector('form').reset();el('delivery').reset();method='rate';values={rate:'42',pms:'170'};showWeight();select(0,247000)}
 function updateDelivery(){
  const byBag=el('unit').value==='bags'
  const input=el('quantity')
@@ -62,6 +69,10 @@ function updateDelivery(){
  el('copyQty').textContent=suggestedBags?'Usar '+fmt(byBag?suggestedBags:suggestedKg,3)+' '+(byBag?(suggestedBags===1?'Big Bag':'Big Bags'):'kg')+' del despacho':'Usar cantidad a despachar'
  input.setCustomValidity(raw&&!ok?(byBag?'Ingresá una cantidad entera positiva.':'Ingresá kg positivos con coma decimal.'):'')
  el('actual').textContent=input.validationMessage||(!raw?'Cargá el retiro real o usá el despacho calculado.':'Retiro registrado para imprimir en la hoja A4.')
+ el('printFarm').textContent=el('farm').value.trim()||'Sin registrar'
+ for(const id of ['operator','sender']){
+  el(id+'Name').textContent=el(id).value.trim()||'Firma y aclaración'
+ }
  el('printLot').textContent=el('lot').value.trim()||'Sin registrar'
  el('printContractor').textContent=el('contractor').value.trim()||'Sin registrar'
  el('printQuantity').textContent=actual
@@ -141,7 +152,7 @@ el('pdfTicket').addEventListener('click',()=>{
  line(421,40,555,1.5)
  text('Registro de retiro',40,454,15,true)
  document.querySelectorAll('.record').forEach((item,i)=>{
-  row(item.firstChild.textContent,item.querySelector('strong').textContent,485+i*36,11)
+  row(item.firstChild.textContent,item.querySelector('strong').textContent,478+i*30,11)
  })
  text('Observaciones',40,603,11,true)
  line(605,128)
@@ -150,7 +161,7 @@ el('pdfTicket').addEventListener('click',()=>{
   const x=155+285*i
   line(775,x-115,x+115)
   text(name,x,791,11,true,'center')
-  text('Firma y aclaración',x,806,10,false,'center')
+  text(el(i===0?'operatorName':'senderName').textContent,x,806,10,false,'center',225)
  })
  sheet.toBlob(image=>{
   if(!image){el('actual').textContent='No se pudo crear el PDF. Usá Imprimir.';return}

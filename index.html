@@ -172,31 +172,31 @@ select{font:inherit;color:inherit;background:#eff2ec;border:1px solid #ccd6ca;pa
  .actions button{padding-block:7px}
 }
 @media screen and (min-width:760px){
- section{width:95%;margin-inline:auto;min-height:min(83vh,920px)}
+ section{width:95%;margin-inline:auto;min-height:0}
  header{margin-bottom:clamp(6px,calc(6.9vh - 43px),32px)}
  #sowing{display:flex;flex-direction:column}
- #sowing>label,#sowing>.pair,#delivery>label{margin-top:auto;padding-top:6px}
+ #sowing>label,#sowing>.pair,#sowing #weightRow{margin-top:auto;padding-top:5px}
  #sowing .pair label{margin-top:0}
- #delivery #copyQty{margin-top:auto}
+ #delivery #copyQty{margin-top:10px}
  #delivery #actual{margin:8px 0;text-align:center}
  .actions{padding-top:5px}
- .hero{height:clamp(104px,23vh,245px);}
+ .hero{height:clamp(100px,17vh,170px);}
 
  .hero b{line-height:1.1}
 }
 @media screen and (min-width:1101px) and (min-height:620px){
  form,.hero{padding:clamp(16px,1.55vw,32px)}
  h2{font-size:clamp(20px,1.45vw,28px)}
- input,#delivery input{padding:clamp(8px,1.5vh,18px) 12px;font-size:clamp(17px,1.12vw,22px)}
+ input,#delivery input{padding:clamp(8px,1.12vh,14px) 12px;font-size:clamp(17px,1.12vw,22px)}
  label,#weightRow,aside>article,.hero,aside>div article{font-size:clamp(15px,1vw,19px)}
- nav button,.actions button,#copyQty,#printTicket{font-size:clamp(14px,.96vw,18px);padding-block:clamp(9px,1.45vh,17px)}
+ nav button,.actions button,#copyQty,#printTicket{font-size:clamp(14px,.96vw,18px);padding-block:clamp(9px,1vh,12px)}
  small,#dispatch{font-size:clamp(13px,.87vw,16px)}
  .hero b{font-size:clamp(40px,3.2vw,62px)}
- aside>div:nth-child(2){padding:2.6vh 1.55vw!important}
+ aside>div:nth-child(2){padding:1.8vh 1.55vw!important}
 }
 @media screen and (max-width:1100px) and (min-width:760px){
  section{width:100%}
- #delivery label:first-of-type{margin-top:auto}
+ 
 }
 @media screen and (max-width:759px){
  section{display:flex;flex-direction:column;gap:14px}
@@ -214,18 +214,50 @@ select{font:inherit;color:inherit;background:#eff2ec;border:1px solid #ccd6ca;pa
 }
 @media print{
  dialog{display:none!important}
- .record{height:13mm;display:flex;align-items:center;justify-content:space-between;border-bottom:.2mm solid #ccd6ca;gap:5mm}
+ .record{height:10mm;display:flex;align-items:center;justify-content:space-between;border-bottom:.2mm solid #ccd6ca;gap:5mm}
  .record strong{font-size:11pt;max-width:132mm}
+}
+
+@media screen{
+ #weightRow{margin-bottom:6px}
+ .location{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+ #delivery .pair input{font-size:clamp(14px,1vw,18px)}
+ #delivery label{margin:clamp(6px,1.35vh,14px) 0 5px}
+ #delivery>label:first-of-type{margin-top:0}
+ #delivery .people label{margin-top:0}
+ #delivery .actions{padding-top:clamp(10px,1.65vh,18px)}
+ #delivery .pair .field{padding-right:3px}
+ #delivery #actual{margin:5px 0 10px}
+ #delivery #copyQty{margin-bottom:0}
+}
+@media screen and (min-width:760px){
+ #sowing>label,#sowing>.pair,#sowing #weightRow{margin-top:clamp(9px,1.6vh,18px);padding-top:0}
+ #sowing{justify-content:space-between}
+ #sowing #weightRow{padding:4px}
+ #msg:empty{display:none}
+}
+@media screen and (max-height:620px) and (min-width:760px){
+ #delivery label,#sowing>label,#sowing>.pair,#sowing #weightRow{margin-top:5px}
+ #delivery label{margin-bottom:3px}
+ #delivery #actual{margin:4px 0 5px}
+ #delivery .actions,#delivery #copyQty{padding-block:6px}
+ #delivery .actions{padding-bottom:0}
+}
+@media print{
+ .signatures span{display:block;font-size:10pt;overflow-wrap:anywhere}
 }
 </style>
 </head>
 <body>
 <main><header><svg width="43" height="43" viewBox="0 0 44 44" fill="#236142"><path d="M20 39V25Q19 8 41 5Q41 23 24 25V39M20 31Q1 30 2 13Q19 14 20 31"/></svg><h1>Calculadora de siembra</h1><button onclick="document.getElementById('help').showModal()">Cómo se calcula</button><button id="reset">↺ Restablecer</button></header>
 <section><div class="paper heading"><b>Despacho de semillas</b><time id=stamp></time></div><form id="sowing" onsubmit="return false"><h2>Datos de siembra</h2>
-<nav><button type=button aria-pressed=true>Por hectárea</button><button type=button aria-pressed=false>Por metro</button></nav>
+<nav id="density" aria-label="Unidad de densidad"><button type=button aria-pressed=true>Sem/Ha</button><button type=button aria-pressed=false>Sem/Mt</button></nav>
 <label for=d>Densidad de siembra</label><div class=field><input id=d inputmode=decimal value="247.000"><span id=u>sem/ha</span></div>
 <label for=s>Distancia entre surcos</label><div class=field><input id=s inputmode=decimal value="52,5">cm</div>
-<label id=weightRow for=method>Calcular con<select id=method><option value=rate>Kg/ha</option><option value=pms>PMS (g)</option></select></label>
+<nav id="weightRow" aria-label="Cálculo del peso">
+<button type="button" data-method="rate" aria-pressed="true">Kg/ha</button>
+<button type="button" data-method="pms" aria-pressed="false">PMS (g)</button>
+</nav>
 <div class=field><input id=p aria-label="Kilos por hectárea" inputmode=decimal value="42"><span id=weightUnit>kg/ha</span></div><small id=hint>La dosis en kg/ha queda fija aunque cambies la densidad.</small>
 <div class="pair"><div><label for=a>Superficie del lote</label><div class=field><input id=a inputmode=decimal value="10">ha</div></div><div><label for=b>Kg por Big Bag</label><div class=field><input id=b inputmode=decimal value="1000">kg</div></div></div><div id=msg role=alert></div></form>
 <aside aria-live=polite><div class=hero>Total de semillas para el lote<br><b id=t></b> <span>kg</span>
@@ -234,15 +266,21 @@ select{font:inherit;color:inherit;background:#eff2ec;border:1px solid #ccd6ca;pa
 <article>Semillas por hectárea<strong id=h></strong></article><article>Semillas por metro<strong id=m></strong></article><article>Kilos por hectárea<strong id=k></strong></article><article>Distancia entre semillas<strong id=e></strong></article><article>Semillas en el lote<strong id=n></strong></article></aside>
 <form id="delivery" onsubmit="return false" autocomplete="off">
 <h2>Datos de despacho</h2>
-<label for="lot">N° de lote</label>
+<label for="farm">Campo</label>
+<div class="field"><input id="farm" maxlength="55" placeholder="Nombre de la estancia o campo"></div>
+<div class="pair location"><div><label for="lot">N° de lote</label>
 <div class="field"><input id="lot" maxlength="35" placeholder="Ej. 12 B"></div>
-<label for="contractor">Contratista</label>
+</div><div><label for="contractor">Contratista</label>
 <div class="field"><input id="contractor" maxlength="55" placeholder="Nombre o razón social"></div>
-<label for="quantity">Cantidad retirada</label>
+</div></div><label for="quantity">Cantidad retirada</label>
 <div class="field pickup"><input id="quantity" maxlength="14" inputmode="numeric" placeholder="Cantidad">
 <select id="unit" aria-label="Unidad de retiro"><option value="bags">Big Bags</option><option value="kg">kg</option></select></div>
 <button type="button" id="copyQty">Usar cantidad a despachar</button>
 <small id="actual" aria-live="polite"></small>
+<div class="pair people">
+<div><label for="operator">Tolvero</label><div class="field"><input id="operator" maxlength="42" placeholder="Opcional"></div></div>
+<div><label for="sender">Despachante</label><div class="field"><input id="sender" maxlength="42" placeholder="Opcional"></div></div>
+</div>
 <div class="actions">
 <button type="button" id="printTicket">Imprimir</button>
 <button type="button" id="pdfTicket">Descargar PDF</button>
@@ -251,16 +289,18 @@ select{font:inherit;color:inherit;background:#eff2ec;border:1px solid #ccd6ca;pa
 </section>
 <div class="paper manual">
 <h2>Registro de retiro</h2>
+<div class=record>Campo<strong id=printFarm></strong></div>
 <div class=record>N° de lote<strong id=printLot></strong></div>
 <div class=record>Contratista<strong id=printContractor></strong></div>
 <div class=record>Cantidad retirada<strong id=printQuantity></strong></div>
 <div class=write>Observaciones</div>
 <div class=write></div><div class=write></div><div class=write></div>
-<div class=signatures><div><b>Tolvero</b>Firma y aclaración</div><div><b>Despachante</b>Firma y aclaración</div></div>
+<div class=signatures><div><b>Tolvero</b><span id="operatorName">Firma y aclaración</span></div><div><b>Despachante</b><span id="senderName">Firma y aclaración</span></div></div>
 </div>
 <dialog id="help"><h2>Cómo se calcula</h2>Metros de surco por ha = 1.000.000 ÷ distancia entre surcos en cm.<br>Sem/ha = sem/m × metros de surco por ha.<br>Sem/m = sem/ha ÷ metros de surco por ha.<br>Con Kg/ha se usa la dosis ingresada directamente.<br>Con PMS se calcula la dosis en kg/ha = sem/ha × PMS en gramos ÷ 1.000.000.<br>Kg totales = kg/ha × superficie en ha.<br>Big Bags a despachar = kg totales ÷ kg por Big Bag, redondeando hacia arriba. Se consideran bolsas completas y se usa el peso sin redondear para calcular la cantidad. El total no incluye margen por pérdidas.<button type="button" onclick="this.closest('dialog').close()">Cerrar</button></dialog></main>
 <script>
-const el=id=>document.getElementById(id),buttons=document.querySelectorAll('nav button'),fmt=(v,d=2)=>v>0&&isFinite(v)?v.toLocaleString('es-AR',{maximumFractionDigits:d}):'—'
+const el=id=>document.getElementById(id),buttons=document.querySelectorAll('#density button'),fmt=(v,d=2)=>v>0&&isFinite(v)?v.toLocaleString('es-AR',{maximumFractionDigits:d}):'—'
+let method='rate'
 let mode=0,exact=null,H,M
 function read(id){
 let input=el(id),x=input.value.trim()
@@ -276,7 +316,7 @@ let suggestedBags, suggestedKg
 function calc(){
 let D=exact??read('d'),S=read('s'),P=read('p'),A=read('a')
 H=mode?D*1e6/S:D;M=mode?D:D*S/1e6
-let K=el('method').value==='rate'?P:H*P/1e6
+let K=method==='rate'?P:H*P/1e6
 let capacity=read('b'), total=K*A, ratio=total/capacity
 let bags=Math.ceil(ratio-Number.EPSILON*ratio*3)
 let valid=Number.isSafeInteger(bags)&&bags>0
@@ -302,15 +342,21 @@ buttons.forEach((b,i)=>b.onclick=()=>{if(i!==mode)select(i,i?M:H)})
 document.querySelectorAll('form:first-of-type input').forEach(f=>{f.onfocus=()=>f.select();f.oninput=()=>{if(f.id==='d')exact=null;calc()}})
 let values={rate:'42',pms:'170'}
 function showWeight(){
-const key=el('method').value, direct=key==='rate'
+weightButtons.forEach(button=>button.setAttribute('aria-pressed',button.dataset.method===method))
+const key=method, direct=key==='rate'
 el('p').value=values[key]
 el('p').setAttribute('aria-label',direct?'Kilos por hectárea':'Peso de mil semillas en gramos')
 el('weightUnit').textContent=direct?'kg/ha':'g'
 el('hint').textContent=direct?'La dosis en kg/ha queda fija aunque cambies la densidad.':'Ingresá el peso de mil semillas de la variedad que vas a sembrar.'
 }
-el('p').oninput=()=>{values[el('method').value]=el('p').value;calc()}
-el('method').onchange=()=>{showWeight();calc()}
-el('reset').onclick=()=>{document.querySelector('form').reset();el('delivery').reset();values={rate:'42',pms:'170'};showWeight();select(0,247000)}
+el('p').oninput=()=>{values[method]=el('p').value;calc()}
+const weightButtons=document.querySelectorAll('#weightRow button')
+weightButtons.forEach(button=>button.onclick=()=>{
+ method=button.dataset.method
+ showWeight()
+ calc()
+})
+el('reset').onclick=()=>{document.querySelector('form').reset();el('delivery').reset();method='rate';values={rate:'42',pms:'170'};showWeight();select(0,247000)}
 function updateDelivery(){
  const byBag=el('unit').value==='bags'
  const input=el('quantity')
@@ -324,6 +370,10 @@ function updateDelivery(){
  el('copyQty').textContent=suggestedBags?'Usar '+fmt(byBag?suggestedBags:suggestedKg,3)+' '+(byBag?(suggestedBags===1?'Big Bag':'Big Bags'):'kg')+' del despacho':'Usar cantidad a despachar'
  input.setCustomValidity(raw&&!ok?(byBag?'Ingresá una cantidad entera positiva.':'Ingresá kg positivos con coma decimal.'):'')
  el('actual').textContent=input.validationMessage||(!raw?'Cargá el retiro real o usá el despacho calculado.':'Retiro registrado para imprimir en la hoja A4.')
+ el('printFarm').textContent=el('farm').value.trim()||'Sin registrar'
+ for(const id of ['operator','sender']){
+  el(id+'Name').textContent=el(id).value.trim()||'Firma y aclaración'
+ }
  el('printLot').textContent=el('lot').value.trim()||'Sin registrar'
  el('printContractor').textContent=el('contractor').value.trim()||'Sin registrar'
  el('printQuantity').textContent=actual
@@ -403,7 +453,7 @@ el('pdfTicket').addEventListener('click',()=>{
  line(421,40,555,1.5)
  text('Registro de retiro',40,454,15,true)
  document.querySelectorAll('.record').forEach((item,i)=>{
-  row(item.firstChild.textContent,item.querySelector('strong').textContent,485+i*36,11)
+  row(item.firstChild.textContent,item.querySelector('strong').textContent,478+i*30,11)
  })
  text('Observaciones',40,603,11,true)
  line(605,128)
@@ -412,7 +462,7 @@ el('pdfTicket').addEventListener('click',()=>{
   const x=155+285*i
   line(775,x-115,x+115)
   text(name,x,791,11,true,'center')
-  text('Firma y aclaración',x,806,10,false,'center')
+  text(el(i===0?'operatorName':'senderName').textContent,x,806,10,false,'center',225)
  })
  sheet.toBlob(image=>{
   if(!image){el('actual').textContent='No se pudo crear el PDF. Usá Imprimir.';return}

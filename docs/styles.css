@@ -165,31 +165,31 @@ select{font:inherit;color:inherit;background:#eff2ec;border:1px solid #ccd6ca;pa
  .actions button{padding-block:7px}
 }
 @media screen and (min-width:760px){
- section{width:95%;margin-inline:auto;min-height:min(83vh,920px)}
+ section{width:95%;margin-inline:auto;min-height:0}
  header{margin-bottom:clamp(6px,calc(6.9vh - 43px),32px)}
  #sowing{display:flex;flex-direction:column}
- #sowing>label,#sowing>.pair,#delivery>label{margin-top:auto;padding-top:6px}
+ #sowing>label,#sowing>.pair,#sowing #weightRow{margin-top:auto;padding-top:5px}
  #sowing .pair label{margin-top:0}
- #delivery #copyQty{margin-top:auto}
+ #delivery #copyQty{margin-top:10px}
  #delivery #actual{margin:8px 0;text-align:center}
  .actions{padding-top:5px}
- .hero{height:clamp(104px,23vh,245px);}
+ .hero{height:clamp(100px,17vh,170px);}
 
  .hero b{line-height:1.1}
 }
 @media screen and (min-width:1101px) and (min-height:620px){
  form,.hero{padding:clamp(16px,1.55vw,32px)}
  h2{font-size:clamp(20px,1.45vw,28px)}
- input,#delivery input{padding:clamp(8px,1.5vh,18px) 12px;font-size:clamp(17px,1.12vw,22px)}
+ input,#delivery input{padding:clamp(8px,1.12vh,14px) 12px;font-size:clamp(17px,1.12vw,22px)}
  label,#weightRow,aside>article,.hero,aside>div article{font-size:clamp(15px,1vw,19px)}
- nav button,.actions button,#copyQty,#printTicket{font-size:clamp(14px,.96vw,18px);padding-block:clamp(9px,1.45vh,17px)}
+ nav button,.actions button,#copyQty,#printTicket{font-size:clamp(14px,.96vw,18px);padding-block:clamp(9px,1vh,12px)}
  small,#dispatch{font-size:clamp(13px,.87vw,16px)}
  .hero b{font-size:clamp(40px,3.2vw,62px)}
- aside>div:nth-child(2){padding:2.6vh 1.55vw!important}
+ aside>div:nth-child(2){padding:1.8vh 1.55vw!important}
 }
 @media screen and (max-width:1100px) and (min-width:760px){
  section{width:100%}
- #delivery label:first-of-type{margin-top:auto}
+ 
 }
 @media screen and (max-width:759px){
  section{display:flex;flex-direction:column;gap:14px}
@@ -207,6 +207,35 @@ select{font:inherit;color:inherit;background:#eff2ec;border:1px solid #ccd6ca;pa
 }
 @media print{
  dialog{display:none!important}
- .record{height:13mm;display:flex;align-items:center;justify-content:space-between;border-bottom:.2mm solid #ccd6ca;gap:5mm}
+ .record{height:10mm;display:flex;align-items:center;justify-content:space-between;border-bottom:.2mm solid #ccd6ca;gap:5mm}
  .record strong{font-size:11pt;max-width:132mm}
+}
+
+@media screen{
+ #weightRow{margin-bottom:6px}
+ .location{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+ #delivery .pair input{font-size:clamp(14px,1vw,18px)}
+ #delivery label{margin:clamp(6px,1.35vh,14px) 0 5px}
+ #delivery>label:first-of-type{margin-top:0}
+ #delivery .people label{margin-top:0}
+ #delivery .actions{padding-top:clamp(10px,1.65vh,18px)}
+ #delivery .pair .field{padding-right:3px}
+ #delivery #actual{margin:5px 0 10px}
+ #delivery #copyQty{margin-bottom:0}
+}
+@media screen and (min-width:760px){
+ #sowing>label,#sowing>.pair,#sowing #weightRow{margin-top:clamp(9px,1.6vh,18px);padding-top:0}
+ #sowing{justify-content:space-between}
+ #sowing #weightRow{padding:4px}
+ #msg:empty{display:none}
+}
+@media screen and (max-height:620px) and (min-width:760px){
+ #delivery label,#sowing>label,#sowing>.pair,#sowing #weightRow{margin-top:5px}
+ #delivery label{margin-bottom:3px}
+ #delivery #actual{margin:4px 0 5px}
+ #delivery .actions,#delivery #copyQty{padding-block:6px}
+ #delivery .actions{padding-bottom:0}
+}
+@media print{
+ .signatures span{display:block;font-size:10pt;overflow-wrap:anywhere}
 }
