@@ -4,10 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Calculadora de siembra</title>
-  <link rel="stylesheet" href="./styles.css?v=6">
+  <link rel="stylesheet" href="./styles.css?v=7">
 </head>
 <body>
-<main><header><svg width="43" height="43" viewBox="0 0 44 44" fill="#236142"><path d="M20 39V25Q19 8 41 5Q41 23 24 25V39M20 31Q1 30 2 13Q19 14 20 31"/></svg><h1>Calculadora de siembra</h1><button onclick="document.getElementById('help').showModal()">Cómo se calcula</button><button id="reset">↺ Restablecer</button></header>
+<main><header><svg width="43" height="43" viewBox="0 0 44 44" fill="#236142"><path d="M20 39V25Q19 8 41 5Q41 23 24 25V39M20 31Q1 30 2 13Q19 14 20 31"/></svg><h1>Calculadora de siembra</h1>
+<button type="button" id="helpButton" title="Cómo se calcula" aria-label="Cómo se calcula" aria-haspopup="dialog" aria-controls="help" onclick="document.getElementById('help').showModal()">?</button>
+<button type="button" id="reset" title="Restablecer" aria-label="Restablecer">
+<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 10A8.7 8.7 0 1 0 19 17M20.5 4v6h-6"/></svg>
+</button></header>
 <section><div class="paper heading"><b>Despacho de semillas</b><time id=stamp></time></div><form id="sowing" onsubmit="return false"><h2>Datos de siembra</h2>
 <nav id="density" aria-label="Unidad de densidad"><button type=button aria-pressed=true>Sem/Ha</button><button type=button aria-pressed=false>Sem/Mt</button></nav>
 <label for=d>Densidad de siembra</label><div class=field><input id=d inputmode=decimal value="247.000"><span id=u>sem/ha</span></div>
