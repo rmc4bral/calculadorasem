@@ -42,7 +42,29 @@ const Inventory=(()=>{
      (r.g<0&&['farm','lot','contractor'].some(k=>typeof r[k]!=='string'||!r[k].trim())))
     throw Error('Movimiento inválido. Revisá los datos.')
  }
- async function transact(incoming,originals=[]){
+ // Una orden agrupa retiros. Cada hoja conserva su propio número.
+ const number=n=>String(n).padStart(6,'0')
+ function orders(rows){
+  const groups=new Map(),tickets=new Set()
+  for(const r of rows){
+   if(!r.order)continue
+   const {root,total,no}=r.order
+   if(![root,total,no].every(x=>Number.isSafeInteger(x)&&x>0)||no<root||tickets.has(no)||r.g>=0)
+    throw Error('Número de orden duplicado o inválido.')
+   tickets.add(no)
+   if(!groups.has(root))groups.set(root,{root,total,left:total,moves:[]})
+   const group=groups.get(root)
+   const first=group.moves[0]
+   if(first&&(total!==group.total||key(first)!==key(r)||first.farm!==r.farm||first.lot!==r.lot))
+    throw Error('Revisá campo, lote y variedad en todos los retiros de la orden '+number(root)+'.')
+   group.moves.push(r)
+   group.left+=r.g
+   if(group.left<0)throw Error('El retiro supera el saldo de la orden '+number(root)+'.')
+  }
+  for(const group of groups.values())group.moves.sort((a,b)=>a.order.no-b.order.no)
+  return groups
+ }
+ async function transact(incoming,originals=[],issue=false){
   const connection=await db
   return new Promise((resolve,reject)=>{
    // La lectura de saldo y el alta ocurren dentro de una sola transacción, incluso con varias pestañas.
@@ -60,6 +82,19 @@ const Inventory=(()=>{
        throw Error('Otro registro cambió en una pestaña distinta. Cancelá y revisá la selección.')
       seen.delete(old.id)
      }
+     // El contador se lee bajo el bloqueo de escritura de IndexedDB.
+     const counterKey='calculadorasem.lastTicket'
+     let high=Number(localStorage.getItem(counterKey))||0
+     for(const r of rows)if(r.order)high=Math.max(high,r.order.no)
+     if(issue){
+      const order=incoming[0].order
+      if(order.root){
+       const current=orders(rows).get(order.root)
+       if(!current||current.left!==order.previous)throw Error('El saldo cambió. Volvé a abrir la orden pendiente.')
+      }
+      order.no=high+1
+      if(!order.root)order.root=order.no
+     }
      const additions=[]
      for(const r of incoming){
       validate(r)
@@ -70,11 +105,14 @@ const Inventory=(()=>{
       seen.set(r.id,r)
       additions.push(r)
      }
+     orders(seen.values())
      const totals=balances(seen.values())
      for(const item of totals.values())if(item.g<0)throw Error('Stock insuficiente para '+label(item)+'.')
      for(const old of originals)store.delete(old.id)
      for(const r of additions)store.add(r)
-     result=originals.length||additions.length
+     for(const r of additions)if(r.order)high=Math.max(high,r.order.no)
+     if(high)localStorage.setItem(counterKey,String(high))
+     result=issue?incoming[0]:originals.length||additions.length
     }catch(e){problem=e;tx.abort()}
    }
    tx.onabort=()=>reject(problem||tx.error||Error('No se guardó el movimiento.'))
@@ -82,5 +120,6 @@ const Inventory=(()=>{
   })
  }
  const save=r=>transact([{...r,id:crypto.randomUUID(),at:new Date().toISOString()}])
- return {grains,clean,key,label,kg,grams,watch,balances,save,all:()=>transact(),merge:transact,revise:(before,after)=>transact(after,before)}
+ const issue=move=>transact([{...move,id:crypto.randomUUID(),at:new Date().toISOString()}],[],true)
+ return {issue,orders,number,grains,clean,key,label,kg,grams,watch,balances,save,all:()=>transact(),merge:transact,revise:(before,after)=>transact(after,before)}
 })()

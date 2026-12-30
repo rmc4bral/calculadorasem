@@ -52,7 +52,18 @@ function table(id,records,empty){
  for(const row of records){
   const tr=body.insertRow()
   row.forEach(value=>tr.insertCell().textContent=value)
-  if(row[1]==='Despacho')tr.lastChild.className='out'
+  if(row[1]==='Despacho'){
+   tr.lastChild.className='out'
+   const ticket=filtered[tr.sectionRowIndex].order
+   if(ticket){
+    const link=make('a',row[2])
+    link.href='./index.html?hoja='+ticket.no
+    link.target='_blank'
+    link.rel='noopener'
+    link.title='Abrir comprobante'
+    tr.cells[2].replaceChildren(link)
+   }
+  }
  }
 }
 const localDay=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
@@ -67,7 +78,7 @@ function filter(){
  const outgoing=filtered.reduce((s,r)=>s-Math.min(0,r.g),0)
  get('summary').replaceChildren(...[filtered.length+' movimientos','Ingresos '+kg(incoming),'Despachos '+kg(outgoing),'Variación '+kg(incoming-outgoing)].map(s=>make('b',s)))
  get('csv').disabled=!filtered.length
- table('moves',filtered.map(r=>[new Date(r.at).toLocaleString('es-AR',{hourCycle:'h23'}),r.g>0?'Ingreso':'Despacho',label(r),r.farm||'—',r.lot||'—',r.contractor||'—',r.operator||'—',r.sender||'—',kg(r.g)]),invalid?'La fecha inicial debe ser anterior o igual a la final.':'Sin movimientos para mostrar.')
+ table('moves',filtered.map(r=>[new Date(r.at).toLocaleString('es-AR',{hourCycle:'h23'}),r.g>0?'Ingreso':'Despacho',r.order?Inventory.number(r.order.root)+' / '+Inventory.number(r.order.no):'—',label(r),r.farm||'—',r.lot||'—',r.contractor||'—',r.operator||'—',r.sender||'—',kg(r.g)]),invalid?'La fecha inicial debe ser anterior o igual a la final.':'Sin movimientos para mostrar.')
  drawSelection()
 }
 const filters=['from','to','type','filter']
@@ -123,8 +134,8 @@ get('file').onchange=async e=>{
 }
 get('csv').onclick=()=>{
  const escape=x=>'"'+String(x??'').replace(/^[\s]*[=+@-]/,"'$&").replaceAll('"','""')+'"'
- const data=filtered.map(r=>[new Date(r.at).toLocaleString('es-AR',{hourCycle:'h23'}),r.g>0?'Ingreso':'Despacho',r.grain,r.name,r.treated?'Sí':'No',r.farm,r.lot,r.contractor,r.operator,r.sender,String(Math.abs(r.g)/1000).replace('.',',')])
- download('Movimientos.csv','text/csv;charset=utf-8','\uFEFFFecha;Movimiento;Grano;Variedad;Inoculada;Campo;Lote;Contratista;Tolvero;Despachante;Kg\r\n'+data.map(row=>row.map(escape).join(';')).join('\r\n'))
+ const data=filtered.map(r=>[new Date(r.at).toLocaleString('es-AR',{hourCycle:'h23'}),r.g>0?'Ingreso':'Despacho',r.order?.root,r.order?.no,r.grain,r.name,r.treated?'Sí':'No',r.farm,r.lot,r.contractor,r.operator,r.sender,String(Math.abs(r.g)/1000).replace('.',',')])
+ download('Movimientos.csv','text/csv;charset=utf-8','\uFEFFFecha;Movimiento;Orden;Hoja;Grano;Variedad;Inoculada;Campo;Lote;Contratista;Tolvero;Despachante;Kg\r\n'+data.map(row=>row.map(escape).join(';')).join('\r\n'))
 }
 
 
@@ -245,6 +256,7 @@ function corrected(old,i){
  const unchanged=localDay(original)+'T'+original.toTimeString().slice(0,8)
  const r={...old,at:(at.length===16?at+':00':at)===unchanged?old.at:time.toISOString(),
   name:clean(val('name')),grain:val('grain'),treated:isTreated(box),g:val('kind')==='Ingreso'?g:-g}
+ if(r.g>0)delete r.order
  if(old.g!==r.g){delete r.bags;delete r.gramsPerBag}
  for(const k of ['farm','lot','contractor','operator','sender']){
   if(r.g<0)r[k]=val(k)

@@ -123,3 +123,46 @@
  #weightRow{margin-top:0}
  input,select,.field input{font-size:16px}
 }
+@media screen{
+ #delivery h2{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+ #ticketNo,#pendingSum{font-size:13px;color:var(--accent);font-weight:600;letter-spacing:0}
+ #pending{margin:14px 0 24px;padding:14px var(--pad);border:1px solid var(--line);border-radius:4px;background:var(--glass);backdrop-filter:var(--pane)}
+ .pendingTitle{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+ .pendingTitle h2{border:none;margin:0;padding:0}
+ .orderScroll{overflow:auto}
+ #pending table{border-collapse:collapse;width:100%;font-size:13px}
+ #pending th,#pending td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+ #pending th{font-size:12px;color:var(--sub);background:#203c4709}
+ #pending td:nth-child(n+5),#pending th:nth-child(n+5){text-align:right;white-space:nowrap}
+ #pending td:nth-child(7){color:var(--accent);font-weight:600}
+ #pending tr:last-child td{border-bottom:none}
+ #pending td button{min-height:30px}
+ #pending td:first-child{font-weight:600}
+ body:has(#pending:not([hidden])) header{height:clamp(48px,8vh,78px)}
+ body:has(#pending:not([hidden])) section{min-height:0}
+ @media(max-width:759px){
+  #pending table,#pending tbody,#pending tr{display:block}
+  #pending thead{display:none}
+  #pending tr{border-top:1px solid var(--edge);padding:8px 0}
+  #pending td{display:flex;justify-content:space-between;gap:10px;border:none;padding:4px;overflow-wrap:anywhere}
+  #pending td::before{content:attr(data-label);color:var(--sub)}
+  #pending td:last-child button{width:100%}
+ }
+}
+@media print{
+ #pending{display:none!important}
+ #paperNo{font-size:10pt;margin-top:1mm}
+ #paperBalance{float:right;font-size:10pt;font-weight:normal}
+}
+@media screen and (min-width:760px) and (max-height:870px){
+ body:has(#pending:not([hidden])){--compact:clamp(4px,.7vh,6px)}
+ body:has(#pending:not([hidden])) main{--pad:clamp(9px,1.5vh,13px)}
+ body:has(#pending:not([hidden])) form h2{padding-bottom:6px;margin-bottom:6px}
+ body:has(#pending:not([hidden])) :is(.field,select,form button){height:clamp(27px,4vh,33px);min-height:0}
+ body:has(#pending:not([hidden])) #delivery :is(.pair,.actions,label:not(:first-of-type)){padding-top:var(--compact)}
+ body:has(#pending:not([hidden])) #delivery :is(#register,#copyQty,small){margin-top:var(--compact)}
+ body:has(#pending:not([hidden])) #delivery label{margin-bottom:2px}
+ #pending{padding:10px var(--pad);margin:10px 0}
+ .pendingTitle{margin-bottom:5px}
+ #pending th,#pending td{padding:5px 7px}
+}

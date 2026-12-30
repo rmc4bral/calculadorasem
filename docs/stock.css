@@ -81,3 +81,5 @@ dialog{width:min(850px,95vw);padding:0;max-height:92dvh}
  .tablebar{padding:6px 0}
  th,td{padding-block:6px}
 }
+#moves a{color:var(--accent);white-space:nowrap;text-underline-offset:3px}
+#moves td:nth-child(5){min-width:125px}

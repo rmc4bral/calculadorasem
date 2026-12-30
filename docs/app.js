@@ -1,5 +1,19 @@
 const el=id=>document.getElementById(id),buttons=document.querySelectorAll('#density button'),fmt=(v,d=2)=>v>0&&isFinite(v)?v.toLocaleString('es-AR',{maximumFractionDigits:d}):'—'
-let products=new Map()
+let products=new Map(),groups=new Map(),active=null,ticket=null
+let draft=crypto.randomUUID().slice(0,8).toUpperCase()
+const num=Inventory.number
+const kgText=Inventory.kg
+const heading=()=>ticket?'Orden N° '+num(ticket.order.root)+' · Hoja N° '+num(ticket.order.no):
+ (active?'Orden N° '+num(active.root)+' · ':'')+'Borrador '+draft
+function target(){
+ return active?active.left:Math.round(suggestedKg*1000)
+}
+function copyAmount(){
+ const per=Inventory.grams(el('b').value)
+ const bags=el('unit').value==='bags'&&target()%per===0
+ const amount=target()/(bags?per:1000)
+ return {bags,amount}
+}
 let method='rate'
 let mode=0,exact=null,H,M
 function read(id){
@@ -67,9 +81,10 @@ function updateDelivery(){
  const label=byBag?(count===1?'Big Bag':'Big Bags'):'kg'
  const actual=ok?fmt(count,3)+' '+label:'Sin registrar'
  el('copyQty').disabled=el('quantity').disabled||!suggestedBags
- el('copyQty').textContent=suggestedBags?'Usar '+fmt(byBag?suggestedBags:suggestedKg,3)+' '+(byBag?(suggestedBags===1?'Big Bag':'Big Bags'):'kg')+' del despacho':'Usar cantidad a despachar'
+ const copy=copyAmount()
+ el('copyQty').textContent=suggestedBags?'Usar '+fmt(copy.amount,3)+' '+(copy.bags?(copy.amount===1?'Big Bag':'Big Bags'):'kg')+(active?' pendientes':' del despacho'):'Usar cantidad a despachar'
  input.setCustomValidity(raw&&!ok?(byBag?'Ingresá una cantidad entera positiva.':'Ingresá kg positivos con coma decimal.'):'')
- el('actual').textContent=input.disabled?'Para cargar otro retiro, elegí Nuevo despacho.':input.validationMessage||(!raw?'Cargá el retiro real o usá el despacho calculado.':'El stock cambia solo al registrar el despacho.')
+ el('actual').textContent=input.disabled?(ticket&&ticket.order.previous+ticket.g>0?'Para el próximo viaje, usá Continuar retiro.':'Para otra orden, elegí Nuevo despacho.'):input.validationMessage||(!raw?'Cargá el retiro real o usá el despacho calculado.':'El stock cambia solo al registrar el despacho.')
  el('printFarm').textContent=el('farm').value.trim()||'Sin registrar'
  for(const id of ['operator','sender']){
   el(id+'Name').textContent=el(id).value.trim()||'Firma y aclaración'
@@ -80,12 +95,20 @@ function updateDelivery(){
  el('printVariety').textContent=stock?Inventory.label(stock):'Sin seleccionar'
  el('available').textContent=stock?Inventory.kg(stock.g)+' disponibles':''
  const grams=byBag?count*Inventory.grams(el('b').value):Inventory.grams(raw)
+ const due=ticket?ticket.order.previous+ticket.g:target()-(ok&&Number.isSafeInteger(grams)?grams:0)
+ el('paperNo').textContent=heading()
+ el('ticketNo').textContent=ticket?'N° '+num(ticket.order.root)+' / '+num(ticket.order.no):active?'Orden N° '+num(active.root):''
+ el('paperBalance').textContent=(ticket?'Pendiente':'Pendiente estimado')+' · '+kgText(Math.max(0,due||0))
+ if(!input.disabled&&ok&&grams>0)el('actual').textContent=due<0?'Supera lo previsto en '+kgText(-due):'Retiro de '+kgText(grams)+' · Pendiente '+kgText(due)
+ if(active&&!ticket&&!raw)el('actual').textContent='Saldo pendiente · '+kgText(active.left)
  el('printQuantity').textContent=actual+(byBag&&ok&&grams?' · '+Inventory.kg(grams):'')
 }
 el('delivery').oninput=updateDelivery
 el('unit').onchange=()=>{el('quantity').value='';updateDelivery()}
 el('copyQty').onclick=()=>{
- el('quantity').value=fmt(el('unit').value==='bags'?suggestedBags:suggestedKg,3)
+ const copy=copyAmount()
+ el('unit').value=copy.bags?'bags':'kg'
+ el('quantity').value=fmt(copy.amount,3)
  updateDelivery()
 }
 function readyToPrint(){
@@ -114,7 +137,7 @@ el('printTicket').addEventListener('click',()=>{
 calc()
 function preparePrint(){
  calc()
- const now=new Date()
+ const now=ticket?new Date(ticket.at):new Date()
  el('stamp').innerHTML='Fecha&nbsp; '+now.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'})+'<br>Hora&nbsp; '+now.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
 }
 window.addEventListener('beforeprint',preparePrint)
@@ -143,7 +166,9 @@ el('pdfTicket').addEventListener('click',()=>{
   text(value,555,y,size,true,'right',342)
   line(y+10,40,555,.3)
  }
- text('Despacho de semillas',40,60,19,true)
+ const fileId=ticket?'Orden-'+num(ticket.order.root)+'-Hoja-'+num(ticket.order.no):'Borrador-'+draft
+ text('Despacho de semillas',40,48,18,true)
+ text(heading(),40,65,10,true)
  Array.from(el('stamp').childNodes).filter(node=>node.nodeType===3).forEach((node,i)=>{
   text(node.textContent,555,49+14*i,10,false,'right')
  })
@@ -156,6 +181,7 @@ el('pdfTicket').addEventListener('click',()=>{
  })
  line(421,40,555,1.5)
  text('Registro de retiro',40,454,15,true)
+ text(el('paperBalance').textContent,555,454,10,true,'right')
  document.querySelectorAll('.record').forEach((item,i)=>{
   row(item.firstChild.textContent,item.querySelector('strong').textContent,476+i*25,11)
  })
@@ -174,7 +200,7 @@ el('pdfTicket').addEventListener('click',()=>{
   const url=URL.createObjectURL(pdf)
   const link=document.createElement('a')
   link.href=url
-  link.download='Despacho-semillas.pdf'
+  link.download=fileId+'.pdf'
   document.body.appendChild(link)
   link.click()
   link.remove()
@@ -211,14 +237,98 @@ function feedback(message,error=false){
  el('feedback').textContent=message
  el('feedback').classList.toggle('warning',error)
 }
+let requested=new URLSearchParams(location.search).get('hoja')
+function renderOrders(){
+ const list=[...groups.values()].filter(o=>o.left>0).sort((a,b)=>b.root-a.root)
+ el('pending').hidden=!list.length
+ el('pendingSum').textContent=kgText(list.reduce((sum,o)=>sum+o.left,0))+' por retirar'
+ const body=el('pendingRows')
+ body.replaceChildren()
+ for(const group of list){
+  const r=group.moves.at(-1)
+  const tr=body.insertRow()
+  const cells=[num(group.root),r.farm+' / '+r.lot,r.contractor,Inventory.label(r),kgText(group.total),kgText(group.total-group.left),kgText(group.left)]
+  cells.forEach((value,i)=>{
+   const cell=tr.insertCell()
+   cell.dataset.label=el('pending').querySelectorAll('th')[i].textContent
+   cell.textContent=value
+  })
+  const button=document.createElement('button')
+  button.type='button'
+  button.textContent='Continuar retiro'
+  button.onclick=()=>openOrder(group)
+  tr.insertCell().append(button)
+ }
+}
+function snapshot(){
+ return {method,mode,d:el('d').value,exact,s:el('s').value,p:el('p').value,a:el('a').value,b:el('b').value}
+}
+function openOrder(group,receipt=null){
+ if(recording)return
+ el('delivery').reset()
+ const r=receipt||group.moves.at(-1)
+ const plan=r.order.plan
+ active=group
+ ticket=receipt
+ if(ticket){
+  const previous=group.total+group.moves.filter(m=>m.order.no<r.order.no).reduce((s,m)=>s+m.g,0)
+  ticket={...r,order:{...r.order,previous}}
+ }
+ recorded=!!ticket
+ method=plan.method
+ values[method]=plan.p
+ showWeight()
+ for(const id of ['s','a','b'])el(id).value=plan[id]
+ select(plan.mode,null)
+ el('d').value=plan.d
+ exact=plan.exact
+ for(const id of ['farm','lot','contractor','operator','sender'])el(id).value=r[id]||''
+ variety.value=Inventory.key(r)
+ lockTicket(true)
+ if(receipt){
+  el('unit').value=r.bags?'bags':'kg'
+  el('quantity').value=fmt(r.bags||-r.g/1000,3)
+  register.textContent='Nuevo despacho'
+  feedback('Retiro registrado · '+kgText(-r.g))
+ }else{
+  for(const id of ['contractor','operator','sender','unit','quantity','copyQty'])el(id).disabled=false
+  el('unit').value=group.left%Inventory.grams(plan.b)===0?'bags':'kg'
+  register.textContent='Registrar retiro'
+  feedback('Pendiente · '+kgText(group.left))
+ }
+ calc()
+ if(!receipt)el('quantity').focus({preventScroll:true})
+ window.scrollTo(0,0)
+}
 async function loadStock(){
  try{
-  products=Inventory.balances(await Inventory.all())
+  const rows=await Inventory.all()
+  products=Inventory.balances(rows)
+  groups=Inventory.orders(rows)
+  renderOrders()
   const current=variety.value
   const prompt=products.size?'Seleccioná una variedad':'Abrí Stock para dar de alta'
   const list=[...products].sort((a,b)=>Inventory.label(a[1]).localeCompare(Inventory.label(b[1]),'es'))
   variety.replaceChildren(new Option(prompt,''),...list.map(([id,r])=>new Option(Inventory.label(r),id)))
   if(products.has(current))variety.value=current
+  if(requested){
+   const r=rows.find(m=>m.order?.no===Number(requested))
+   requested=null
+   if(r)openOrder(groups.get(r.order.root),r)
+   else feedback('No se encontró la hoja en este navegador.',true)
+  }else if(active||ticket){
+   const group=groups.get((active||ticket.order).root)
+   if(ticket){
+    const r=group?.moves.find(m=>m.id===ticket.id)
+    if(r){
+     const previous=group.total+group.moves.filter(m=>m.order.no<r.order.no).reduce((s,m)=>s+m.g,0)
+     if(JSON.stringify(ticket)!==JSON.stringify(r)||previous!==ticket.order.previous)openOrder(group,{...r,order:{...r.order,previous}})
+    }else el('delivery').reset()
+   }else if(!group?.left||group.left!==active.left||JSON.stringify(active.moves)!==JSON.stringify(group.moves)){
+    el('delivery').reset()
+    feedback('La orden cambió. Revisá las órdenes pendientes.',true)
+   }
+  }
   updateDelivery()
  }catch(e){feedback('No se pudo abrir el stock local. '+e.message,true)}
 }
@@ -226,6 +336,10 @@ function lockTicket(locked){
  document.querySelectorAll('#sowing input,#sowing button,#delivery input,#delivery select,#copyQty').forEach(control=>control.disabled=locked)
 }
 function newDispatch(){
+ active=null
+ ticket=null
+ draft=crypto.randomUUID().slice(0,8).toUpperCase()
+ if(location.search.includes('hoja='))history.replaceState(null,'',location.pathname)
  lockTicket(false)
  recorded=false
  register.textContent='Registrar despacho'
@@ -241,6 +355,8 @@ register.onclick=async()=>{
   el('farm').focus()
   return
  }
+ calc()
+ if(!suggestedBags||!el('sowing').reportValidity()){feedback('Revisá los datos de siembra.',true);return}
  const item=products.get(variety.value)
  const info={}
  for(const id of ['farm','lot','contractor','operator','sender']){
@@ -260,17 +376,22 @@ register.onclick=async()=>{
  const g=byBag?Inventory.grams(q.value)/1000*gramsPerBag:Inventory.grams(q.value)
  if(!Number.isSafeInteger(g)||g<=0){feedback('Revisá los kg por Big Bag. Usá coma para los decimales.',true);return}
  if(g>item.g){feedback('Stock insuficiente. Disponible: '+Inventory.kg(item.g),true);return}
- const move={...info,grain:item.grain,name:item.name,treated:item.treated,g:-g}
+ if(active&&g>active.left){feedback('El retiro supera el saldo pendiente de '+kgText(active.left)+'.',true);return}
+ const total=active?active.total:Math.max(target(),g)
+ const previous=active?active.left:total
+ const order={total,previous,root:active?.root||null,plan:snapshot()}
+ const move={order,...info,grain:item.grain,name:item.name,treated:item.treated,g:-g}
  if(byBag){move.bags=g/gramsPerBag;move.gramsPerBag=gramsPerBag}
- if(!confirm('¿Descontar '+Inventory.kg(g)+' de '+Inventory.label(item)+'?\n'+info.farm+' · Lote '+info.lot+' · '+info.contractor))return
+ const prompt=(!active&&g>target()?'El retiro supera el cálculo. La orden será de '+kgText(g)+'.\n':'')+'Saldo posterior: '+kgText(previous-g)+'\n'
+ if(!confirm(prompt+'¿Descontar '+Inventory.kg(g)+' de '+Inventory.label(item)+'?\n'+info.farm+' · Lote '+info.lot+' · '+info.contractor))return
  recording=true
  register.disabled=true
  try{
-  await Inventory.save(move)
+  ticket=await Inventory.issue(move)
   recorded=true
   lockTicket(true)
   register.textContent='Nuevo despacho'
-  feedback('Despacho registrado · '+Inventory.kg(g)+' descontados.')
+  feedback('Hoja '+num(ticket.order.no)+' · '+kgText(g)+' retirados · '+kgText(previous-g)+' pendientes')
   await loadStock()
  }catch(e){feedback(e.message,true)}
  finally{recording=false;register.disabled=false}
