@@ -73,6 +73,7 @@ function matchesTreatment(r,value){
  return !value||r.treated===(value==='yes')
 }
 const movement=r=>r.transfer?'Conversión':r.g>0?'Ingreso':'Despacho'
+const stateLabel=r=>r.transfer?'Cruda → Inoculada':r.treated?'Inoculada':'Cruda'
 const description=r=>r.transfer?r.grain+' · '+r.name+' · Cruda → Inoculada':label(r)
 function filter(){
  const from=get('from').value,to=get('to').value,type=get('type').value,variety=get('filter').value,treatment=get('moveTreatment').value
@@ -91,7 +92,7 @@ function filter(){
  const outgoing=filtered.reduce((s,r)=>s-Math.min(0,r.g),0)
  get('summary').replaceChildren(...[filtered.length+' movimientos','Ingresos '+kg(incoming),'Despachos '+kg(outgoing),...(converted?['Convertidos '+kg(converted)]:[]),'Variación '+kg(incoming-outgoing+delta)].map(s=>make('b',s)))
  get('csv').disabled=!filtered.length
- table('moves',filtered.map(r=>[new Date(r.at).toLocaleString('es-AR',{hourCycle:'h23'}),movement(r),r.order?Inventory.number(r.order.root)+' / '+Inventory.number(r.order.no):'—',description(r),r.farm||'—',r.lot||'—',r.contractor||'—',r.operator||'—',r.sender||'—',kg(r.g)]),invalid?'La fecha inicial debe ser anterior o igual a la final.':'Sin movimientos para mostrar.')
+ table('moves',filtered.map(r=>[new Date(r.at).toLocaleString('es-AR',{hourCycle:'h23'}),movement(r),r.order?Inventory.number(r.order.root)+' / '+Inventory.number(r.order.no):'—',r.grain,r.name,stateLabel(r),r.farm||'—',r.lot||'—',r.contractor||'—',r.operator||'—',r.sender||'—',kg(r.g)]),invalid?'La fecha inicial debe ser anterior o igual a la final.':'Sin movimientos para mostrar.')
  drawSelection()
 }
 const filters=['from','to','type','filter','moveTreatment']
@@ -103,7 +104,7 @@ function sortedStock(){
 function renderStock(){
   const list=sortedStock().filter(r=>matchesTreatment(r,get('stockTreatment').value))
   get('total').textContent=kg(list.reduce((s,r)=>s+r.g,0))
-  table('list',list.map(r=>[r.grain,r.name,r.treated?'Sí':'No',kg(r.g)]),items.size?'No hay variedades con esa condición.':'Registrá el primer ingreso para empezar.')
+  table('list',list.map(r=>[r.grain,r.name,stateLabel(r),kg(r.g)]),items.size?'No hay variedades con esa condición.':'Registrá el primer ingreso para empezar.')
   const sums=grains.map(grain=>list.reduce((s,r)=>s+(r.grain===grain?r.g:0),0))
   get('chart').replaceChildren(...grains.map((grain,i)=>{
    const bar=make('div'),track=make('i'),fill=make('b')
@@ -157,8 +158,8 @@ get('file').onchange=async e=>{
 }
 get('csv').onclick=()=>{
  const escape=x=>'"'+String(x??'').replace(/^[\s]*[=+@-]/,"'$&").replaceAll('"','""')+'"'
- const data=filtered.map(r=>[new Date(r.at).toLocaleString('es-AR',{hourCycle:'h23'}),movement(r),r.order?.root,r.order?.no,r.grain,r.name,r.transfer?'Cruda → Inoculada':r.treated?'Sí':'No',r.farm,r.lot,r.contractor,r.operator,r.sender,String(Math.abs(r.g)/1000).replace('.',',')])
- download('Movimientos.csv','text/csv;charset=utf-8','\uFEFFFecha;Movimiento;Orden;Hoja;Grano;Variedad;Inoculada;Campo;Lote;Contratista;Tolvero;Despachante;Kg\r\n'+data.map(row=>row.map(escape).join(';')).join('\r\n'))
+ const data=filtered.map(r=>[new Date(r.at).toLocaleString('es-AR',{hourCycle:'h23'}),movement(r),r.order?.root,r.order?.no,r.grain,r.name,stateLabel(r),r.farm,r.lot,r.contractor,r.operator,r.sender,String(Math.abs(r.g)/1000).replace('.',',')])
+ download('Movimientos.csv','text/csv;charset=utf-8','\uFEFFFecha;Movimiento;Orden;Hoja;Grano;Variedad;Estado;Campo;Lote;Contratista;Tolvero;Despachante;Kg\r\n'+data.map(row=>row.map(escape).join(';')).join('\r\n'))
 }
 
 
