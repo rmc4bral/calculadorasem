@@ -1,6 +1,6 @@
 <!doctype html><html lang="es-AR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stock de semillas</title><link rel="stylesheet" href="stock.css?v=2"></head>
+<title>Stock de semillas</title><link rel="stylesheet" href="stock.css?v=3"></head>
 <body><main>
 <header><div><small>CALCULADORA DE SIEMBRA</small><h1>Stock de semillas</h1></div>
 <div class="tools"><button id="backup">Guardar respaldo</button><button id="restore">Restaurar</button><input hidden type="file" id="file" accept=".json,application/json"></div></header>
@@ -11,7 +11,16 @@
 <label>Variedad o marca<input id="name" required maxlength="45" list="names" autocomplete="off" placeholder="Ej. 60i62"></label>
 <datalist id="names"></datalist>
 <div class="pair"><label>Kilogramos<input id="weight" inputmode="decimal" placeholder="Ej. 1.500,5" required></label>
-<label class="check"><input id="treated" type="checkbox">Inoculada <span id="yes">No</span></label></div>
+<div id="treated"></div></div>
+<template id="treatmentChoice">
+ <div class="treatment" role="group" aria-label="¿Semilla inoculada?">
+  <span>¿Semilla inoculada?</span>
+  <div class="options">
+   <button type="button" aria-pressed="true">No</button>
+   <button type="button" aria-pressed="false">Sí</button>
+  </div>
+ </div>
+</template>
 <button class="primary" id="add">Registrar ingreso</button>
 <output id="notice" role="status"></output></form>
 <section><div class="title"><h2>Stock actual</h2><strong id="total">—</strong></div>
@@ -36,4 +45,4 @@
 <div class="bottom"><span id="problem" role="alert" class="error"></span>
 <button type="button" id="cancel">Cancelar</button><button type="submit" id="apply"></button></div>
 </form></dialog>
-<script src="inventory.js?v=2"></script><script src="stock.js?v=2"></script></body></html>
+<script src="inventory.js?v=2"></script><script src="stock.js?v=3"></script></body></html>

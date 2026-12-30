@@ -12,13 +12,26 @@ function suggestions(){
  get('names').replaceChildren(...Array.from(names,n=>new Option(n,n)))
 }
 get('grain').onchange=suggestions
-get('treated').onchange=()=>get('yes').textContent=get('treated').checked?'Sí':'No'
+function treatmentChoice(initial){
+ const group=get('treatmentChoice').content.firstElementChild.cloneNode(true)
+ const buttons=group.querySelectorAll('button')
+ function select(value){
+  buttons.forEach((button,i)=>button.setAttribute('aria-pressed',value===(i===1)))
+ }
+ buttons.forEach((button,i)=>button.onclick=()=>select(i===1))
+ select(initial)
+ return group
+}
+function isTreated(container){
+ return container.querySelector('.treatment button:last-child').getAttribute('aria-pressed')==='true'
+}
+get('treated').append(treatmentChoice(false))
 get('entry').onsubmit=async e=>{
  e.preventDefault()
  if(get('add').disabled)return
  const name=clean(get('name').value),g=grams(get('weight').value)
  if(!name||!g)return show('Ingresá una variedad y kg positivos. Usá coma para decimales.',true)
- const r={name,g,grain:get('grain').value,treated:get('treated').checked}
+ const r={name,g,grain:get('grain').value,treated:isTreated(get('entry'))}
  get('add').disabled=true
  try{
   await Inventory.save(r)
@@ -190,7 +203,7 @@ function editor(r,index){
  field('weight','Kg',String(Math.abs(r.g)/1000).replace('.',','))
  field('grain','Grano',r.grain,grains)
  field('name','Variedad o marca',r.name,null,45).parentElement.className='wide'
- field('treated','Inoculada',r.treated?'Sí':'No',['Sí','No'])
+ fields.append(treatmentChoice(r.treated))
  for(const [key,title,max] of [['farm','Campo',55],['lot','N° de lote',35],['contractor','Contratista',55],['operator','Tolvero',42],['sender','Despachante',42]]){
   const input=field(key,title,r[key],null,max,destination)
   if(['farm','contractor','sender'].includes(key))input.parentElement.className='wide'
@@ -230,7 +243,7 @@ function corrected(old,i){
  const original=new Date(old.at)
  const unchanged=localDay(original)+'T'+original.toTimeString().slice(0,8)
  const r={...old,at:(at.length===16?at+':00':at)===unchanged?old.at:time.toISOString(),
-  name:clean(val('name')),grain:val('grain'),treated:val('treated')==='Sí',g:val('kind')==='Ingreso'?g:-g}
+  name:clean(val('name')),grain:val('grain'),treated:isTreated(box),g:val('kind')==='Ingreso'?g:-g}
  if(old.g!==r.g){delete r.bags;delete r.gramsPerBag}
  for(const k of ['farm','lot','contractor','operator','sender']){
   if(r.g<0)r[k]=val(k)
