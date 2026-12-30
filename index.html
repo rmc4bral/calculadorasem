@@ -1,0 +1,112 @@
+<!doctype html><html lang="es-AR"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Calculadora de siembra</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f6ef;color:#193f31;font:16px Arial,sans-serif;margin:0}main{max-width:1080px;margin:6vh auto;padding:22px}header,section,article,label,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:32px}h1{font-size:clamp(24px,4vw,40px);letter-spacing:-1.5px;margin:0 auto 0 0}button,input{font:inherit;color:inherit}button{cursor:pointer;border:none;background:transparent;font-weight:600;font-size:14px;padding:12px}button:hover{background:#dbe5d8}section{align-items:stretch;gap:22px}aside,form{flex:1;min-width:0;background:white;border:1px solid #dae2d7;border-radius:18px;overflow:hidden}form,article,.hero{padding:30px}h2{font-size:21px;margin:0 0 22px;letter-spacing:-.5px}nav{display:flex;background:#eff2ec;padding:4px;border-radius:10px}nav button{flex:1;border-radius:7px}[aria-pressed=true]{background:#215841!important;color:white}label{font-size:15px;font-weight:bold;margin:22px 0 9px}label span{font-weight:400;color:#647469}div.field{display:flex;align-items:center;background:#fafbf8;border:1px solid #ccd6ca;border-radius:9px;padding-right:16px;color:#586e60}.field:focus-within{outline:2px solid #459566}input{width:100%;min-width:0;background:transparent;color:#193f31;font-size:22px;font-weight:bold;padding:13px;border:none;outline:none}input:invalid{color:#aa3724}small{display:block;color:#607368;margin-top:9px;line-height:1.4}.hero{background:#123f31;color:white;position:relative;height:220px;isolation:isolate}.hero svg{position:absolute;bottom:0;right:0;width:100%;z-index:-1}.hero b{display:inline-block;font-size:clamp(36px,5vw,58px);letter-spacing:-2px;color:#d7f78a;margin:10px 0;overflow-wrap:anywhere}.hero span{color:#d7f78a;font-size:24px}article{padding:19px 0;margin:0 26px;border-bottom:1px solid #e4eae1;font-size:15px}article:last-child{border:none}strong{font-size:19px;text-align:right;overflow-wrap:anywhere}footer{margin-top:18px;font-size:14px}details{line-height:1.7}summary{cursor:pointer;font-weight:bold}footer button{white-space:nowrap;border:1px solid #bcccbc;border-radius:8px}#msg{color:#a04324;font-size:14px} @media(max-width:740px){main{margin:0 auto;padding:16px}section{flex-direction:column;gap:14px}form,.hero{padding:20px}header{margin:10px 0 20px}header button{padding:6px}label{margin-top:15px}.hero{height:165px}article{margin:0 18px;padding:15px 0}strong{font-size:17px}}select{font:inherit;color:inherit;background:#eff2ec;border:1px solid #ccd6ca;padding:8px;border-radius:7px;max-width:65%}
+#weightRow{margin-top:16px}
+.paper{display:none}
+@page{size:A4 portrait;margin:0}
+@media print{
+ html,body{margin:0;padding:0;background:white;color:#172921;font:11pt Arial,sans-serif}
+ main{width:100%;max-width:none;margin:0;padding:0 14mm}
+ header,form,footer,svg,.hero br{display:none}
+ .paper,section{display:block}
+ section{height:148.5mm;padding-top:13mm;border-bottom:0.45mm solid #223d30}
+ aside{border:0;border-radius:0;overflow:visible}
+ .heading{display:flex;justify-content:space-between;align-items:center;height:15mm;border-bottom:0.6mm solid #223d30;padding-bottom:4mm}
+ .heading b{white-space:nowrap;font-size:19pt;letter-spacing:-.5pt}
+ time{text-align:right;font-size:10.5pt;line-height:1.5}
+ .hero{background:white;color:inherit;display:flex;align-items:center;height:22mm;padding:0;font-weight:bold;font-size:13pt;border-bottom:.3mm solid #83938b}
+ .hero b{color:#173f2e;margin:0 0 0 auto;font-size:22pt;letter-spacing:-.6pt}
+ .hero span{color:inherit;margin-left:1.5mm;font-size:14pt}
+ aside>div:nth-child(2){background:white!important;padding:3mm 0!important;height:22mm;border-bottom:.3mm solid #83938b}
+ #bags{font-size:17pt!important}
+ #dispatch{font-size:10.5pt;color:#172921!important;text-align:right}
+ article{height:13mm;padding:0;margin:0;font-size:11.5pt;border-bottom:.2mm solid #b6c2bb}
+ aside>div article{height:8mm;font-size:12pt}
+ article strong{font-size:12pt}
+ .manual{position:relative;height:147mm;padding:7mm 0 12mm;display:flex;flex-direction:column}
+ .manual h2{font-size:14pt;margin:0 0 2mm;letter-spacing:0}
+ .write{height:13mm;display:flex;align-items:flex-end;gap:3mm;font-weight:bold}
+ .write:after{content:"";flex:1;border-bottom:.25mm solid #637069}
+ .signatures{position:absolute;bottom:11mm;left:0;right:0;display:flex;justify-content:space-between;text-align:center}
+ .signatures div{width:45%;border-top:.35mm solid #25352c;padding-top:2.5mm;line-height:1.4}
+ .signatures b{display:block}
+}
+</style>
+<main><header><svg width="43" height="43" viewBox="0 0 44 44" fill="#236142"><path d="M20 39V25Q19 8 41 5Q41 23 24 25V39M20 31Q1 30 2 13Q19 14 20 31"/></svg><h1>Calculadora de siembra</h1><button id="reset">↺ Restablecer</button></header>
+<section><div class="paper heading"><b>Despacho de semillas</b><time id=stamp></time></div><form onsubmit="return false"><h2>Datos de siembra</h2>
+<nav><button type=button aria-pressed=true>Por hectárea</button><button type=button aria-pressed=false>Por metro</button></nav>
+<label for=d>Densidad de siembra</label><div class=field><input id=d inputmode=decimal value="247.000"><span id=u>sem/ha</span></div>
+<label for=s>Distancia entre surcos</label><div class=field><input id=s inputmode=decimal value="52,5">cm</div>
+<label id=weightRow for=method>Calcular con<select id=method><option value=rate>Kg/ha</option><option value=pms>PMS (g)</option></select></label>
+<div class=field><input id=p aria-label="Kilos por hectárea" inputmode=decimal value="42"><span id=weightUnit>kg/ha</span></div><small id=hint>La dosis en kg/ha queda fija aunque cambies la densidad.</small>
+<label for=a>Superficie del lote</label><div class=field><input id=a inputmode=decimal value="10">ha</div><label for=b>Kg por Big Bag</label><div class=field><input id=b inputmode=decimal value="1000">kg</div><div id=msg role=alert></div></form>
+<aside aria-live=polite><div class=hero>Total de semillas para el lote<br><b id=t></b> <span>kg</span>
+<svg viewBox="0 0 500 104" preserveAspectRatio="none"><circle cx="414" cy="55" r="34" fill="#e3f696"/><path fill="#629563" d="M0 69Q80 30 180 57T335 58Q410 32 500 42V104H0"/><path fill="#377655" d="M0 50Q150 50 300 104H0M190 104Q320 58 500 54V104"/><path stroke="#abd178" stroke-width="4" fill="none" d="M0 62Q120 60 251 110M0 73Q100 72 179 110M0 86L97 109M266 105Q340 71 500 60M321 106Q390 76 500 69M390 106Q433 87 500 80M457 106L500 94"/><path fill="#194d38" d="M312 62l9-36 9 36m-4 0 7-26 8 25M450 45l8-34 9 34"/></svg></div>
+<div style="background:#e5f2d8;padding:18px 26px"><article style="padding:0;margin:0;border:0;font-weight:bold">Big Bags a despachar<strong style="font-size:28px" id=bags></strong></article><small style="color:#24543c;margin-top:4px" id=dispatch></small></div>
+<article>Semillas por hectárea<strong id=h></strong></article><article>Semillas por metro<strong id=m></strong></article><article>Kilos por hectárea<strong id=k></strong></article><article>Distancia entre semillas<strong id=e></strong></article><article>Semillas en el lote<strong id=n></strong></article></aside></section>
+<div class="paper manual">
+<h2>Registro de retiro</h2>
+<div class=write>N° de lote</div>
+<div class=write>Contratista</div>
+<div class=write>N° de Big Bags o kg retirados</div>
+<div class=write>Observaciones</div>
+<div class=write></div><div class=write></div><div class=write></div>
+<div class=signatures><div><b>Tolvero</b>Firma y aclaración</div><div><b>Despachante</b>Firma y aclaración</div></div>
+</div>
+<footer><details><summary>Cómo se calcula</summary>Metros de surco por ha = 1.000.000 ÷ distancia entre surcos en cm.<br>Sem/ha = sem/m × metros de surco por ha.<br>Sem/m = sem/ha ÷ metros de surco por ha.<br>Con Kg/ha se usa la dosis ingresada directamente.<br>Con PMS se calcula la dosis en kg/ha = sem/ha × PMS en gramos ÷ 1.000.000.<br>Kg totales = kg/ha × superficie en ha.<br>Big Bags a despachar = kg totales ÷ kg por Big Bag, redondeando hacia arriba. Se consideran bolsas completas y se usa el peso sin redondear para calcular la cantidad. El total no incluye margen por pérdidas.</details><button onclick="preparePrint();window.print()">Imprimir</button></footer></main>
+<script>
+const el=id=>document.getElementById(id),buttons=document.querySelectorAll('nav button'),fmt=(v,d=2)=>v>0&&isFinite(v)?v.toLocaleString('es-AR',{maximumFractionDigits:d}):'—'
+let mode=0,exact=null,H,M
+function read(id){
+let input=el(id),x=input.value.trim()
+if(x.includes(',')||(id==='b'||id==='d'&&!mode)&&/^\d{1,3}(\.\d{3})+$/.test(x)){
+if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(x))x=x.replaceAll('.','')
+x=x.replace(',','.')
+}
+let v=/^\d*\.?\d+$/.test(x)?Number(x):NaN
+input.setCustomValidity(v>0&&isFinite(v)?'':'Ingresá un número positivo')
+return input.validity.valid?v:NaN
+}
+function calc(){
+let D=exact??read('d'),S=read('s'),P=read('p'),A=read('a')
+H=mode?D*1e6/S:D;M=mode?D:D*S/1e6
+let K=el('method').value==='rate'?P:H*P/1e6
+let capacity=read('b'), total=K*A, ratio=total/capacity
+let bags=Math.ceil(ratio-Number.EPSILON*ratio*3)
+let valid=Number.isSafeInteger(bags)&&bags>0
+el('bags').textContent=valid?fmt(bags,0):'—'
+let surplus=bags*capacity-total
+let balance=surplus<=Number.EPSILON*total*4?'Sin sobrante':surplus<0.005?'Sobrante menor a 0,01 kg':'Sobrante de '+fmt(surplus)+' kg'
+el('dispatch').textContent=valid?fmt(bags*capacity)+' kg a despachar · '+balance:''
+for(let [id,v,dec,unit] of [['t',K*A,2,''],['h',H,0,''],['m',M,4,''],['k',K,2,' kg/ha'],['e',100/M,2,' cm'],['n',H*A,0,'']])el(id).textContent=fmt(v,dec)+unit
+el('msg').textContent=document.querySelector('input:invalid')?'Ingresá valores mayores que cero. Usá coma para los decimales.':''
+}
+function select(i,v){
+mode=i;exact=v>0&&isFinite(v)?v:null
+buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+el('u').textContent=i?'sem/m':'sem/ha'
+el('d').value=exact?fmt(v,8):''
+el('d').setCustomValidity('')
+calc()
+}
+buttons.forEach((b,i)=>b.onclick=()=>{if(i!==mode)select(i,i?M:H)})
+document.querySelectorAll('input').forEach(f=>{f.onfocus=()=>f.select();f.oninput=()=>{if(f.id==='d')exact=null;calc()}})
+let values={rate:'42',pms:'170'}
+function showWeight(){
+const key=el('method').value, direct=key==='rate'
+el('p').value=values[key]
+el('p').setAttribute('aria-label',direct?'Kilos por hectárea':'Peso de mil semillas en gramos')
+el('weightUnit').textContent=direct?'kg/ha':'g'
+el('hint').textContent=direct?'La dosis en kg/ha queda fija aunque cambies la densidad.':'Ingresá el peso de mil semillas de la variedad que vas a sembrar.'
+}
+el('p').oninput=()=>{values[el('method').value]=el('p').value;calc()}
+el('method').onchange=()=>{showWeight();calc()}
+el('reset').onclick=()=>{document.querySelector('form').reset();values={rate:'42',pms:'170'};showWeight();select(0,247000)}
+calc()
+function preparePrint(){
+ calc()
+ const now=new Date()
+ el('stamp').innerHTML='Fecha&nbsp; '+now.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'})+'<br>Hora&nbsp; '+now.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+}
+window.addEventListener('beforeprint',preparePrint)
+</script></html>
