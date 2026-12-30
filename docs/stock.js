@@ -135,8 +135,9 @@ function updateSelection(){
  get('all').disabled=!filtered.length
  get('all').checked=n>0&&n===filtered.length
  get('all').indeterminate=n>0&&n<filtered.length
- get('selection').hidden=!n
- get('count').textContent=n===1?'1 movimiento seleccionado':n+' movimientos seleccionados'
+ get('edit').disabled=get('remove').disabled=!n
+ get('deselect').hidden=get('count').hidden=!n
+ get('count').textContent=n===1?'1 fila':n+' filas'
 }
 function drawSelection(){
  const visible=new Set(filtered.map(r=>r.id))

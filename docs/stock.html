@@ -1,9 +1,9 @@
 <!doctype html><html lang="es-AR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stock de semillas</title><link rel="stylesheet" href="stock.css?v=3"></head>
+<title>Stock de semillas</title><link rel="stylesheet" href="ui.css?v=1"><link rel="stylesheet" href="stock.css?v=4"></head>
 <body><main>
-<header><div><small>CALCULADORA DE SIEMBRA</small><h1>Stock de semillas</h1></div>
-<div class="tools"><button id="backup">Guardar respaldo</button><button id="restore">Restaurar</button><input hidden type="file" id="file" accept=".json,application/json"></div></header>
+<header><div><h1>Stock de semillas</h1></div>
+<div class="tools"><button id="backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Guardar respaldo</button><button id="restore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7M12 7v6l3 2"/></svg>Restaurar</button><input hidden type="file" id="file" accept=".json,application/json"></div></header>
 <p class="note">Los datos se guardan en este navegador. Guardá un respaldo antes de borrar los datos del sitio o cambiar de equipo.</p>
 <div class="top">
 <form id="entry"><h2>Ingreso de semillas</h2>
@@ -27,14 +27,14 @@
 <div id="chart" aria-label="Stock en kilogramos por tipo de grano"></div>
 <div class="scroll holdings"><table><thead><tr><th>Grano</th><th>Variedad</th><th>Inoculada</th><th>Stock</th></tr></thead><tbody id="list"></tbody></table></div>
 </section></div>
-<section class="history"><div class="title"><h2>Movimientos</h2><button id="csv">Exportar CSV</button></div>
+<section class="history"><div class="title"><h2>Movimientos</h2><button id="csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v5h16v-5M8 12l4 4 4-4M12 16V3"/></svg>Exportar CSV</button></div>
 <div class="filters"><label>Desde<input type="date" id="from"></label><label>Hasta<input type="date" id="to"></label>
 <label>Movimiento<select id="type"><option value="">Todos</option><option>Ingresos</option><option>Despachos</option></select></label>
 <label>Variedad<select id="filter"><option value="">Todas</option></select></label><button id="clear">Limpiar</button></div>
-<div id="summary" role="status"></div>
-<div class="selection" id="selection" hidden>
-<b id="count"></b><button id="deselect">Quitar selección</button>
-<button id="edit">Editar</button><button id="remove" class="danger">Borrar</button></div>
+<div class="tablebar"><div id="summary" role="status"></div>
+<div class="selection" id="selection">
+<b id="count"></b><button id="deselect" hidden>Quitar selección</button>
+<button id="edit" class="icon" title="Editar movimientos seleccionados" aria-label="Editar movimientos seleccionados" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l4 4M4 20l5-1 12-12a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15z"/></svg></button><button id="remove" class="icon" title="Borrar movimientos seleccionados" aria-label="Borrar movimientos seleccionados" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></div></div>
 <div class="result" role="status"><span id="result"></span> <button id="undo" hidden>Deshacer</button></div>
 <div class="scroll"><table><thead><tr><th class="pick"><input type="checkbox" id="all" aria-label="Seleccionar todos los movimientos filtrados" title="Seleccionar todos los movimientos filtrados"></th><th>Fecha y hora</th><th>Movimiento</th><th>Variedad</th><th>Campo</th><th>Lote</th><th>Contratista</th><th>Tolvero</th><th>Despachante</th><th>Cantidad</th></tr></thead><tbody id="moves"></tbody></table></div>
 </section></main>
@@ -45,4 +45,4 @@
 <div class="bottom"><span id="problem" role="alert" class="error"></span>
 <button type="button" id="cancel">Cancelar</button><button type="submit" id="apply"></button></div>
 </form></dialog>
-<script src="inventory.js?v=2"></script><script src="stock.js?v=3"></script></body></html>
+<script src="inventory.js?v=2"></script><script src="stock.js?v=4"></script></body></html>

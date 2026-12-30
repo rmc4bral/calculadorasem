@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Calculadora de siembra</title>
-  <link rel="stylesheet" href="./styles.css?v=8">
+  <link rel="stylesheet" href="./ui.css?v=1">
+  <link rel="stylesheet" href="./styles.css?v=9">
 </head>
 <body>
 <main><header><svg width="43" height="43" viewBox="0 0 44 44" fill="#236142"><path d="M20 39V25Q19 8 41 5Q41 23 24 25V39M20 31Q1 30 2 13Q19 14 20 31"/></svg><h1>Calculadora de siembra</h1>
@@ -25,8 +26,8 @@
 <div class=field><input id=p aria-label="Kilos por hectárea" inputmode=decimal value="42"><span id=weightUnit>kg/ha</span></div><small id=hint>La dosis en kg/ha queda fija aunque cambies la densidad.</small>
 <div class="pair"><div><label for=a>Superficie del lote</label><div class=field><input id=a inputmode=decimal value="10">ha</div></div><div><label for=b>Kg por Big Bag</label><div class=field><input id=b inputmode=decimal value="1000">kg</div></div></div><div id=msg role=alert></div></form>
 <aside aria-live=polite><div class=hero>Total de semillas para el lote<br><b id=t></b> <span>kg</span>
-<svg viewBox="0 0 500 104" preserveAspectRatio="none"><circle cx="414" cy="55" r="34" fill="#e3f696"/><path fill="#629563" d="M0 69Q80 30 180 57T335 58Q410 32 500 42V104H0"/><path fill="#377655" d="M0 50Q150 50 300 104H0M190 104Q320 58 500 54V104"/><path stroke="#abd178" stroke-width="4" fill="none" d="M0 62Q120 60 251 110M0 73Q100 72 179 110M0 86L97 109M266 105Q340 71 500 60M321 106Q390 76 500 69M390 106Q433 87 500 80M457 106L500 94"/><path fill="#194d38" d="M312 62l9-36 9 36m-4 0 7-26 8 25M450 45l8-34 9 34"/></svg></div>
-<div style="background:#e5f2d8;padding:18px 26px"><article style="padding:0;margin:0;border:0;font-weight:bold">Big Bags a despachar<strong style="font-size:28px" id=bags></strong></article><small style="color:#24543c;margin-top:4px" id=dispatch></small></div>
+<svg viewBox="0 0 500 150" preserveAspectRatio="none" aria-hidden="true" stroke="currentColor" fill="none"><path d="M105 165 Q235 125 365 107 T530 76"/><path d="M116 165 Q240 121 365 103 T530 70"/><path d="M127 165 Q245 117 365 99 T530 64"/><path d="M138 165 Q250 113 365 95 T530 58"/><path d="M149 165 Q255 109 365 91 T530 52"/><path d="M160 165 Q260 105 365 87 T530 46"/><path d="M171 165 Q265 101 365 83 T530 40"/><path d="M182 165 Q270 97 365 79 T530 34"/><path d="M193 165 Q275 93 365 75 T530 28"/><path d="M204 165 Q280 89 365 71 T530 22"/><path d="M215 165 Q285 85 365 67 T530 16"/><path d="M226 165 Q290 81 365 63 T530 10"/><path d="M237 165 Q295 77 365 59 T530 4"/><path d="M248 165 Q300 73 365 55 T530 -2"/><path d="M259 165 Q305 69 365 51 T530 -8"/><path d="M270 165 Q310 65 365 47 T530 -14"/><path d="M281 165 Q315 61 365 43 T530 -20"/><path d="M292 165 Q320 57 365 39 T530 -26"/><path d="M303 165 Q325 53 365 35 T530 -32"/><path d="M314 165 Q330 49 365 31 T530 -38"/><path d="M325 165 Q335 45 365 27 T530 -44"/><path d="M336 165 Q340 41 365 23 T530 -50"/><path d="M347 165 Q345 37 365 19 T530 -56"/><path d="M358 165 Q350 33 365 15 T530 -62"/><path d="M369 165 Q355 29 365 11 T530 -68"/></svg></div>
+<div class="bags"><article>Big Bags a despachar<strong id=bags></strong></article><small id=dispatch></small></div>
 <article>Semillas por hectárea<strong id=h></strong></article><article>Semillas por metro<strong id=m></strong></article><article>Kilos por hectárea<strong id=k></strong></article><article>Distancia entre semillas<strong id=e></strong></article><article>Semillas en el lote<strong id=n></strong></article></aside>
 <form id="delivery" onsubmit="return false" autocomplete="off">
 <h2>Datos de despacho</h2>
@@ -50,8 +51,8 @@
 <button type="button" id="register">Registrar despacho</button>
 <small id="feedback" role="status"></small>
 <div class="actions">
-<button type="button" id="printTicket">Imprimir</button>
-<button type="button" id="pdfTicket">Descargar PDF</button>
+<button type="button" id="printTicket"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6z"/></svg>Imprimir</button>
+<button type="button" id="pdfTicket"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Descargar PDF</button>
 </div>
 </form>
 </section>
