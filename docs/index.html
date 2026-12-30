@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Calculadora de siembra</title>
   <link rel="stylesheet" href="./ui.css?v=1">
-  <link rel="stylesheet" href="./styles.css?v=11">
+  <link rel="stylesheet" href="./styles.css?v=12">
 </head>
 <body>
 <main><header><svg width="43" height="43" viewBox="0 0 44 44" fill="#236142"><path d="M20 39V25Q19 8 41 5Q41 23 24 25V39M20 31Q1 30 2 13Q19 14 20 31"/></svg><h1>Calculadora de siembra</h1>
@@ -73,8 +73,13 @@
 <div class=write></div><div class=write></div><div class=write></div>
 <div class=signatures><div><b>Tolvero</b><span id="operatorName">Firma y aclaración</span></div><div><b>Despachante</b><span id="senderName">Firma y aclaración</span></div></div>
 </div>
-<dialog id="help"><h2>Cómo se calcula</h2>Metros de surco por ha = 1.000.000 ÷ distancia entre surcos en cm.<br>Sem/ha = sem/m × metros de surco por ha.<br>Sem/m = sem/ha ÷ metros de surco por ha.<br>Con Kg/ha se usa la dosis ingresada directamente.<br>Con PMS se calcula la dosis en kg/ha = sem/ha × PMS en gramos ÷ 1.000.000.<br>Kg totales = kg/ha × superficie en ha.<br>En automático, se divide el total por 800 kg y se redondea hacia arriba para obtener la cantidad de bolsas. El peso se reparte por igual y se redondea hacia arriba al gramo.<br>Si las bolsas ya vienen cargadas, escribí su peso real. Se mantiene fijo hasta que pulses Auto. El despacho se calcula con bolsas completas. El total no incluye margen por pérdidas.<button type="button" onclick="this.closest('dialog').close()">Cerrar</button></dialog></main>
+<dialog id="sheets" aria-labelledby="sheetTitle">
+<h2 id="sheetTitle"></h2>
+<div id="choices"></div>
+<button type="button" onclick="this.closest('dialog').close()">Cancelar</button>
+</dialog>
+<dialog id="help"><h2>Cómo se calcula</h2>Metros de surco por ha = 1.000.000 ÷ distancia entre surcos en cm.<br>Sem/ha = sem/m × metros de surco por ha.<br>Sem/m = sem/ha ÷ metros de surco por ha.<br>Con Kg/ha se usa la dosis ingresada directamente.<br>Con PMS se calcula la dosis en kg/ha = sem/ha × PMS en gramos ÷ 1.000.000.<br>Kg totales = kg/ha × superficie en ha.<br>En automático, se divide el total por 800 kg y se redondea hacia arriba para obtener la cantidad de bolsas. El peso se reparte por igual y se redondea hacia arriba a la décima de kilo (100 g).<br>Si las bolsas ya vienen cargadas, escribí su peso real. Se mantiene fijo hasta que pulses Auto. El despacho se calcula con bolsas completas. El total no incluye margen por pérdidas.<button type="button" onclick="this.closest('dialog').close()">Cerrar</button></dialog></main>
 <script src="./inventory.js?v=3"></script>
-<script src="./app.js?v=10"></script>
+<script src="./app.js?v=11"></script>
 </body>
 </html>

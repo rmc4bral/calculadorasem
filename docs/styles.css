@@ -173,3 +173,11 @@
  #autoBag[aria-pressed=true]{background:#e1eee9;color:#165644}
  #autoBag[aria-pressed=false]{border-color:var(--accent);color:var(--accent)}
 }
+@media screen{
+ .orderTools{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+ #pending .orderTools .reprint{width:32px;flex:none;padding:0}
+ #sheets{width:min(420px,92vw);padding:20px}
+ #choices{display:grid;gap:6px;margin-bottom:14px;max-height:55vh;overflow:auto}
+ #choices button{justify-content:flex-start}
+ @media(max-width:759px){.orderTools{width:100%}#pending td:last-child::before{display:none}}
+}

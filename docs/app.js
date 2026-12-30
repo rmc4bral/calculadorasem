@@ -28,6 +28,7 @@ return input.validity.valid?v:NaN
 }
 const maxBagGrams=800000
 let suggestedBags, suggestedKg, automatic=true, copied=false
+const autoWeight=kg=>kg.toLocaleString('es-AR',{minimumFractionDigits:1,maximumFractionDigits:1})
 function bagWeight(total){
  const input=el('b')
  const frozen=!!(active||ticket)
@@ -36,7 +37,7 @@ function bagWeight(total){
   // Evitar una bolsa extra por errores de coma flotante en múltiplos exactos.
   const required=Math.ceil(grams-Number.EPSILON*grams*4)
   const count=Math.ceil(required/maxBagGrams)
-  input.value=Number.isSafeInteger(required)&&required>0?fmt(Math.ceil(required/count)/1000,3):''
+  input.value=Number.isSafeInteger(required)&&required>0?autoWeight(Math.ceil(required/(count*100))/10):''
  }
  el('bagHint').textContent=frozen?'Peso fijado en la orden':automatic?'Reparto automático · hasta 800 kg por bolsa':'Peso manual fijo · pulsá Auto para recalcular'
  el('autoBag').hidden=frozen
@@ -63,7 +64,7 @@ if(copied&&!active&&!ticket){
 updateDelivery()
 let surplus=bags*capacity-total
 let balance=surplus<=Number.EPSILON*total*4?'Sin sobrante':surplus<0.005?'Sobrante menor a 0,01 kg':'Sobrante de '+fmt(surplus)+' kg'
-el('dispatch').textContent=valid?fmt(capacity,3)+' kg c/u · '+fmt(bags*capacity,3)+' kg a despachar · '+balance:''
+el('dispatch').textContent=valid?(automatic&&Number.isInteger(capacity*10)?autoWeight(capacity):fmt(capacity,3))+' kg c/u · '+fmt(bags*capacity,3)+' kg a despachar · '+balance:''
 for(let [id,v,dec,unit] of [['t',K*A,2,''],['h',H,0,''],['m',M,4,''],['k',K,2,' kg/ha'],['e',100/M,2,' cm'],['n',H*A,0,'']])el(id).textContent=fmt(v,dec)+unit
 el('msg').textContent=document.querySelector('form:first-of-type input:invalid')?'Ingresá valores mayores que cero. Usá coma para los decimales.':''
 }
@@ -263,6 +264,24 @@ function feedback(message,error=false){
  el('feedback').classList.toggle('warning',error)
 }
 let requested=new URLSearchParams(location.search).get('hoja')
+function reprintSheet(move){
+ const url=new URL(location.href)
+ url.search='?hoja='+move.order.no+'&imprimir=1'
+ window.open(url.href,'_blank','noopener')
+}
+function chooseSheet(group){
+ if(group.moves.length===1)return reprintSheet(group.moves[0])
+ el('sheetTitle').textContent='Reimprimir orden N° '+num(group.root)
+ el('choices').replaceChildren(...group.moves.slice().reverse().map(move=>{
+  const choice=document.createElement('button')
+  choice.type='button'
+  const date=new Date(move.at).toLocaleDateString('es-AR')
+  choice.textContent='Hoja '+num(move.order.no)+' · '+date+' · '+kgText(-move.g)
+  choice.onclick=()=>{el('sheets').close();reprintSheet(move)}
+  return choice
+ }))
+ el('sheets').showModal()
+}
 function renderOrders(){
  const list=[...groups.values()].filter(o=>o.left>0).sort((a,b)=>b.root-a.root)
  el('pending').hidden=!list.length
@@ -282,7 +301,17 @@ function renderOrders(){
   button.type='button'
   button.textContent='Continuar retiro'
   button.onclick=()=>openOrder(group)
-  tr.insertCell().append(button)
+  const print=document.createElement('button')
+  print.type='button'
+  print.className='reprint'
+  print.title='Reimprimir orden N° '+num(group.root)
+  print.setAttribute('aria-label',print.title)
+  print.append(el('printTicket').querySelector('svg').cloneNode(true))
+  print.onclick=()=>chooseSheet(group)
+  const tools=document.createElement('div')
+  tools.className='orderTools'
+  tools.append(print,button)
+  tr.insertCell().append(tools)
  }
 }
 function snapshot(){
@@ -340,7 +369,14 @@ async function loadStock(){
   if(requested){
    const r=rows.find(m=>m.order?.no===Number(requested))
    requested=null
-   if(r)openOrder(groups.get(r.order.root),r)
+   const autoPrint=new URLSearchParams(location.search).get('imprimir')==='1'
+   if(r){
+    openOrder(groups.get(r.order.root),r)
+    if(autoPrint){
+     history.replaceState(null,'',location.pathname+'?hoja='+r.order.no)
+     el('printTicket').click()
+    }
+   }
    else feedback('No se encontró la hoja en este navegador.',true)
   }else if(active||ticket){
    const group=groups.get((active||ticket.order).root)
