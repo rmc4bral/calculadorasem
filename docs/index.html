@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Calculadora de siembra</title>
   <link rel="stylesheet" href="./ui.css?v=1">
-  <link rel="stylesheet" href="./styles.css?v=12">
+  <link rel="stylesheet" href="./styles.css?v=13">
 </head>
 <body>
 <main><header><svg width="43" height="43" viewBox="0 0 44 44" fill="#236142"><path d="M20 39V25Q19 8 41 5Q41 23 24 25V39M20 31Q1 30 2 13Q19 14 20 31"/></svg><h1>Calculadora de siembra</h1>
@@ -15,7 +15,7 @@
 <button type="button" id="reset" title="Restablecer" aria-label="Restablecer">
 <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 10A8.7 8.7 0 1 0 19 17M20.5 4v6h-6"/></svg>
 </button></header>
-<section><div class="paper heading"><div><b>Despacho de semillas</b><div id="paperNo"></div></div><time id=stamp></time></div><form id="sowing" onsubmit="return false"><h2>Datos de siembra</h2>
+<section><form id="sowing" onsubmit="return false"><h2>Datos de siembra</h2>
 <nav id="density" aria-label="Unidad de densidad"><button type=button aria-pressed=true>Sem/Ha</button><button type=button aria-pressed=false>Sem/Mt</button></nav>
 <label for=d>Densidad de siembra</label><div class=field><input id=d inputmode=decimal value="247.000"><span id=u>sem/ha</span></div>
 <label for=s>Distancia entre surcos</label><div class=field><input id=s inputmode=decimal value="52,5">cm</div>
@@ -62,17 +62,7 @@
 <div class="pendingTitle"><h2>Órdenes pendientes</h2><strong id="pendingSum"></strong></div>
 <div class="orderScroll"><table><thead><tr><th>N° de orden</th><th>Campo / Lote</th><th>Contratista</th><th>Variedad</th><th>Total</th><th>Retirado</th><th>Pendiente</th><th></th></tr></thead><tbody id="pendingRows"></tbody></table></div>
 </div>
-<div class="paper manual">
-<h2>Registro de retiro <span id="paperBalance"></span></h2>
-<div class=record>Campo<strong id=printFarm></strong></div>
-<div class=record>N° de lote<strong id=printLot></strong></div>
-<div class=record>Contratista<strong id=printContractor></strong></div>
-<div class=record>Variedad<strong id=printVariety></strong></div>
-<div class=record>Cantidad retirada<strong id=printQuantity></strong></div>
-<div class=write>Observaciones</div>
-<div class=write></div><div class=write></div><div class=write></div>
-<div class=signatures><div><b>Tolvero</b><span id="operatorName">Firma y aclaración</span></div><div><b>Despachante</b><span id="senderName">Firma y aclaración</span></div></div>
-</div>
+<svg id="receipt" xmlns="http://www.w3.org/2000/svg" width="595" height="842" viewBox="0 0 595 842" font-family="Arial, sans-serif" aria-label="Orden de despacho"></svg>
 <dialog id="sheets" aria-labelledby="sheetTitle">
 <h2 id="sheetTitle"></h2>
 <div id="choices"></div>
@@ -80,6 +70,6 @@
 </dialog>
 <dialog id="help"><h2>Cómo se calcula</h2>Metros de surco por ha = 1.000.000 ÷ distancia entre surcos en cm.<br>Sem/ha = sem/m × metros de surco por ha.<br>Sem/m = sem/ha ÷ metros de surco por ha.<br>Con Kg/ha se usa la dosis ingresada directamente.<br>Con PMS se calcula la dosis en kg/ha = sem/ha × PMS en gramos ÷ 1.000.000.<br>Kg totales = kg/ha × superficie en ha.<br>En automático, se divide el total por 800 kg y se redondea hacia arriba para obtener la cantidad de bolsas. El peso se reparte por igual y se redondea hacia arriba a la décima de kilo (100 g).<br>Si las bolsas ya vienen cargadas, escribí su peso real. Se mantiene fijo hasta que pulses Auto. El despacho se calcula con bolsas completas. El total no incluye margen por pérdidas.<button type="button" onclick="this.closest('dialog').close()">Cerrar</button></dialog></main>
 <script src="./inventory.js?v=4"></script>
-<script src="./app.js?v=11"></script>
+<script src="./app.js?v=12"></script>
 </body>
 </html>

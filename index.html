@@ -38,47 +38,12 @@
 </style>
   <style>
 *{box-sizing:border-box}
-.paper{display:none}
+#receipt{display:none}
 @page{size:A4 portrait;margin:0}
 @media print{
- article{display:flex;justify-content:space-between;align-items:center} article strong{font-size:12pt} .bags small{display:block} h2{margin:0} html,body{margin:0;padding:0;background:white;color:#172921;font:11pt Arial,sans-serif}
- main{width:100%;max-width:none;margin:0;padding:0 14mm}
- header,form,footer,dialog,svg,.hero br{display:none}
- .paper,section{display:block}
- section{height:148.5mm;padding-top:13mm;border-bottom:0.45mm solid #223d30}
- aside{border:0;border-radius:0;overflow:visible}
- .heading{display:flex;justify-content:space-between;align-items:center;height:15mm;border-bottom:0.6mm solid #223d30;padding-bottom:4mm}
- .heading b{white-space:nowrap;font-size:19pt;letter-spacing:-.5pt}
- time{text-align:right;font-size:10.5pt;line-height:1.5}
- .hero{background:white;color:inherit;display:flex;align-items:center;height:22mm;padding:0;font-weight:bold;font-size:13pt;border-bottom:.3mm solid #83938b}
- .hero b{color:#173f2e;margin:0 0 0 auto;font-size:22pt;letter-spacing:-.6pt}
- .hero span{color:inherit;margin-left:1.5mm;font-size:14pt}
- aside>div:nth-child(2){background:white!important;padding:3mm 0!important;height:22mm;border-bottom:.3mm solid #83938b}
- #bags{font-size:17pt!important}
- #dispatch{font-size:10.5pt;color:#172921!important;text-align:right}
- article{height:13mm;padding:0;margin:0;font-size:11.5pt;border-bottom:.2mm solid #b6c2bb}
- aside>div article{height:8mm;font-size:12pt;border:0;font-weight:bold}
- article strong{font-size:12pt}
- .manual{position:relative;height:147mm;padding:7mm 0 12mm;display:flex;flex-direction:column}
- .manual h2{font-size:14pt;margin:0 0 2mm;letter-spacing:0}
- .write{height:13mm;display:flex;align-items:flex-end;gap:3mm;font-weight:bold}
- .write:after{content:"";flex:1;border-bottom:.25mm solid #637069}
- .signatures{position:absolute;bottom:11mm;left:0;right:0;display:flex;justify-content:space-between;text-align:center}
- .signatures div{width:45%;border-top:.35mm solid #25352c;padding-top:2.5mm;line-height:1.4}
- .signatures b{display:block}
-}
-@media print{
- dialog{display:none!important}
- .record{height:10mm;display:flex;align-items:center;justify-content:space-between;border-bottom:.2mm solid #ccd6ca;gap:5mm}
- .record strong{font-size:11pt;max-width:132mm}
-}
-@media print{
- .signatures span{display:block;font-size:10pt;overflow-wrap:anywhere}
-}
-@media print{
- .record{height:8.8mm}
- .record strong{font-size:10pt}
- .manual .write{height:11.5mm}
+ html,body,main{margin:0;padding:0;background:white}
+ main>:not(#receipt){display:none!important}
+ #receipt{display:block;width:210mm;height:296.8mm;print-color-adjust:exact}
 }
 @media screen{
  main{--gap:clamp(9px,1vw,18px);--pad:clamp(14px,1.5vw,27px);width:93%;margin:0 auto}
@@ -188,11 +153,6 @@
   #pending td:last-child button{width:100%}
  }
 }
-@media print{
- #pending{display:none!important}
- #paperNo{font-size:10pt;margin-top:1mm}
- #paperBalance{float:right;font-size:10pt;font-weight:normal}
-}
 @media screen and (min-width:760px) and (max-height:870px){
  body:has(#pending:not([hidden])){--compact:clamp(4px,.7vh,6px)}
  body:has(#pending:not([hidden])) main{--pad:clamp(9px,1.5vh,13px)}
@@ -230,7 +190,7 @@
 <button type="button" id="reset" title="Restablecer" aria-label="Restablecer">
 <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 10A8.7 8.7 0 1 0 19 17M20.5 4v6h-6"/></svg>
 </button></header>
-<section><div class="paper heading"><div><b>Despacho de semillas</b><div id="paperNo"></div></div><time id=stamp></time></div><form id="sowing" onsubmit="return false"><h2>Datos de siembra</h2>
+<section><form id="sowing" onsubmit="return false"><h2>Datos de siembra</h2>
 <nav id="density" aria-label="Unidad de densidad"><button type=button aria-pressed=true>Sem/Ha</button><button type=button aria-pressed=false>Sem/Mt</button></nav>
 <label for=d>Densidad de siembra</label><div class=field><input id=d inputmode=decimal value="247.000"><span id=u>sem/ha</span></div>
 <label for=s>Distancia entre surcos</label><div class=field><input id=s inputmode=decimal value="52,5">cm</div>
@@ -277,17 +237,7 @@
 <div class="pendingTitle"><h2>Órdenes pendientes</h2><strong id="pendingSum"></strong></div>
 <div class="orderScroll"><table><thead><tr><th>N° de orden</th><th>Campo / Lote</th><th>Contratista</th><th>Variedad</th><th>Total</th><th>Retirado</th><th>Pendiente</th><th></th></tr></thead><tbody id="pendingRows"></tbody></table></div>
 </div>
-<div class="paper manual">
-<h2>Registro de retiro <span id="paperBalance"></span></h2>
-<div class=record>Campo<strong id=printFarm></strong></div>
-<div class=record>N° de lote<strong id=printLot></strong></div>
-<div class=record>Contratista<strong id=printContractor></strong></div>
-<div class=record>Variedad<strong id=printVariety></strong></div>
-<div class=record>Cantidad retirada<strong id=printQuantity></strong></div>
-<div class=write>Observaciones</div>
-<div class=write></div><div class=write></div><div class=write></div>
-<div class=signatures><div><b>Tolvero</b><span id="operatorName">Firma y aclaración</span></div><div><b>Despachante</b><span id="senderName">Firma y aclaración</span></div></div>
-</div>
+<svg id="receipt" xmlns="http://www.w3.org/2000/svg" width="595" height="842" viewBox="0 0 595 842" font-family="Arial, sans-serif" aria-label="Orden de despacho"></svg>
 <dialog id="sheets" aria-labelledby="sheetTitle">
 <h2 id="sheetTitle"></h2>
 <div id="choices"></div>
@@ -448,8 +398,7 @@ let products=new Map(),groups=new Map(),active=null,ticket=null
 let draft=crypto.randomUUID().slice(0,8).toUpperCase()
 const num=Inventory.number
 const kgText=Inventory.kg
-const heading=()=>ticket?'Orden N° '+num(ticket.order.root)+' · Hoja N° '+num(ticket.order.no):
- (active?'Orden N° '+num(active.root)+' · ':'')+'Borrador '+draft
+const receiptNumber=n=>String(n).padStart(4,'0')
 function target(){
  return active?active.left:Math.round(suggestedKg*1000)
 }
@@ -547,30 +496,18 @@ function updateDelivery(){
  const raw=input.value.trim()
  const count=Number(raw.replace(/\./g,'').replace(',','.'))
  const ok=/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,3})?$/.test(raw)&&count>0&&(!byBag||Number.isInteger(count))
- const label=byBag?(count===1?'Big Bag':'Big Bags'):'kg'
- const actual=ok?fmt(count,3)+' '+label:'Sin registrar'
  el('copyQty').disabled=el('quantity').disabled||!suggestedBags
  const copy=copyAmount()
  el('copyQty').textContent=suggestedBags?'Usar '+fmt(copy.amount,3)+' '+(copy.bags?(copy.amount===1?'Big Bag':'Big Bags'):'kg')+(active?' pendientes':' del despacho'):'Usar cantidad a despachar'
  input.setCustomValidity(raw&&!ok?(byBag?'Ingresá una cantidad entera positiva.':'Ingresá kg positivos con coma decimal.'):'')
  el('actual').textContent=input.disabled?(ticket&&ticket.order.previous+ticket.g>0?'Para el próximo viaje, usá Continuar retiro.':'Para otra orden, elegí Nuevo despacho.'):input.validationMessage||(!raw?'Cargá el retiro real o usá el despacho calculado.':'El stock cambia solo al registrar el despacho.')
- el('printFarm').textContent=el('farm').value.trim()||'Sin registrar'
- for(const id of ['operator','sender']){
-  el(id+'Name').textContent=el(id).value.trim()||'Firma y aclaración'
- }
- el('printLot').textContent=el('lot').value.trim()||'Sin registrar'
- el('printContractor').textContent=el('contractor').value.trim()||'Sin registrar'
  const stock=products.get(el('variety').value)
- el('printVariety').textContent=stock?Inventory.label(stock):'Sin seleccionar'
  el('available').textContent=stock?Inventory.kg(stock.g)+' disponibles':''
  const grams=byBag?count*Inventory.grams(el('b').value):Inventory.grams(raw)
  const due=ticket?ticket.order.previous+ticket.g:target()-(ok&&Number.isSafeInteger(grams)?grams:0)
- el('paperNo').textContent=heading()
  el('ticketNo').textContent=ticket?'N° '+num(ticket.order.root)+' / '+num(ticket.order.no):active?'Orden N° '+num(active.root):''
- el('paperBalance').textContent=(ticket?'Pendiente':'Pendiente estimado')+' · '+kgText(Math.max(0,due||0))
  if(!input.disabled&&ok&&grams>0)el('actual').textContent=due<0?'Supera lo previsto en '+kgText(-due):'Retiro de '+kgText(grams)+' · Pendiente '+kgText(due)
  if(active&&!ticket&&!raw)el('actual').textContent='Saldo pendiente · '+kgText(active.left)
- el('printQuantity').textContent=actual+(byBag&&ok&&grams?' · '+Inventory.kg(grams):'')
 }
 el('delivery').oninput=updateDelivery
 el('quantity').oninput=()=>{copied=false}
@@ -606,65 +543,124 @@ el('printTicket').addEventListener('click',()=>{
  }
 })
 calc()
+// Un único diseño A4 para la impresión, la reimpresión y el PDF.
 function preparePrint(){
  calc()
+ const page=el('receipt')
+ page.replaceChildren()
+ const ink='#192b29',muted='#516160',green='#165d4f'
+ const measure=document.createElement('canvas').getContext('2d')
+ function add(tag,attrs){
+  const node=document.createElementNS(page.namespaceURI,tag)
+  for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v)
+  page.append(node)
+  return node
+ }
+ function line(y,x=42,end=553,height=.42,fill='#82928d'){
+  add('rect',{x,y,width:end-x,height,fill})
+ }
+ function text(value,x,y,size=11,width=152,fill=ink,right=false,bold=false){
+  const node=add('text',{x,y,fill,'font-size':size,'font-weight':bold?700:400,'text-anchor':right?'end':'start'})
+  node.textContent=value
+  measure.font=(bold?'bold ':'')+size+'px Arial, sans-serif'
+  if(measure.measureText(value).width>width){
+   node.setAttribute('textLength',width)
+   node.setAttribute('lengthAdjust','spacingAndGlyphs')
+  }
+  return node
+ }
+ function label(value,x,y){text(value.toUpperCase(),x,y,9,154,muted)}
+ const cols=[42,228,398]
+ function fields(y,labels,values){
+  labels.forEach((l,i)=>{
+   const x=cols[i],value=values[i]||'—'
+   label(l,x,y)
+   measure.font='11px Arial, sans-serif'
+   const width=i===0?172:154
+   if(measure.measureText(value).width<=width)text(value,x,y+17,11,width)
+   else{
+    const middle=Math.ceil(value.length/2)
+    const space=value.indexOf(' ',middle-4)
+    const cut=space>0&&space<=middle+4?space:middle
+    text(value.slice(0,cut),x,y+13,10,width)
+    text(value.slice(cut).trim(),x,y+25,10,width)
+   }
+  })
+ }
  const now=ticket?new Date(ticket.at):new Date()
- el('stamp').innerHTML='Fecha&nbsp; '+now.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'})+'<br>Hora&nbsp; '+now.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+ const root=ticket?.order.root??active?.root
+ const info=ticket||products.get(el('variety').value)
+ const value=id=>el(id).value.trim()
+ const output=id=>el(id).textContent
+ const per=Inventory.grams(value('b'))
+ const entered=Inventory.grams(value('quantity'))
+ const amount=ticket?-ticket.g:el('unit').value==='bags'?Math.round(entered*per/1000):entered
+ const total=ticket?.order.total??active?.total??Math.max(target(),amount||0)
+ const previous=ticket?.order.previous??active?.left??total
+ const due=previous-(amount||0)
+ function bags(g){
+  if(!per||!g||g%per)return ''
+  return fmt(g/per,0)+(g===per?' Big Bag':' Big Bags')
+ }
+ const title='Orden de Despacho'+(root?' N° '+receiptNumber(root):'')
+ text(title,42,62,22,389,ink,false,true)
+ text(ticket?'Hoja N° '+receiptNumber(ticket.order.no):'Borrador '+draft+' · Sin registrar',42,82,10,350,muted)
+ text(now.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'}),553,53,11,110,ink,true)
+ text(now.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),553,70,10,100,muted,true)
+ line(97,42,553,.8,green)
+ fields(118,['Campo','Lote','Contratista'],['farm','lot','contractor'].map(value))
+ fields(165,['Grano','Variedad','Estado'],[info?.grain,info?.name,info?(info.treated?'Inoculada':'Cruda'):''])
+ add('rect',{x:42,y:205,width:511,height:72,fill:'#eff5f2'})
+ const weights=[total,amount,Math.abs(due)]
+ ;['Total de la orden','Retiro actual',due<0?'Excedente':'Pendiente'].forEach((l,i)=>{
+  const x=i?cols[i]:54
+  label(l,x,226)
+  const g=weights[i]
+  const node=text(i===1&&!g?'—':kgText(g),x,256,19,143,i===1?green:ink,false,i===1)
+  if(i===2)node.id='paperBalance'
+  const count=bags(g)
+  text(i===0&&per?(count?count+' de ':'Big Bag de ')+kgText(per):count,cols[i],296,10,164)
+ })
+ line(313)
+ text('Datos de siembra',42,337,13)
+ text(output('n')+' semillas en el lote',553,337,10,285,muted,true)
+ fields(361,['Superficie','Dosis','Distancia entre surcos'],[value('a')+' ha',output('k'),value('s')+' cm'])
+ fields(402,['Semillas por hectárea','Semillas por metro','Distancia entre semillas'],[output('h'),output('m'),output('e')])
+ text('Semilla necesaria para el lote · '+output('t')+' kg',42,444,10,260,muted)
+ if(total>previous)text('Retirado antes · '+kgText(total-previous),553,444,10,240,muted,true)
+ line(457)
+ text('Observaciones',42,484,13)
+ for(let i=0;i<5;i++)line(518+i*31)
+ ;['Tolvero','Despachante'].forEach((role,i)=>{
+  const x=i?318:42
+  text(role,x,685,12)
+  text(value(i?'sender':'operator'),x,702,10,235,muted)
+  line(765,x,x+235,.45,'#697d77')
+  text('Firma y aclaración',x,782,10,235,muted)
+ })
 }
 window.addEventListener('beforeprint',preparePrint)
 
-// Independent A4 export for browsers without a working print dialog.
-el('pdfTicket').addEventListener('click',()=>{
+el('pdfTicket').addEventListener('click',async()=>{
  if(!readyToPrint())return
+ const fileId=ticket?'Orden-'+num(ticket.order.root)+'-Hoja-'+num(ticket.order.no):'Borrador-'+draft
  const sheet=document.createElement('canvas')
  sheet.width=2480
  sheet.height=3508
  const ctx=sheet.getContext('2d')
- ctx.scale(sheet.width/595,sheet.height/842)
  ctx.fillStyle='white'
- ctx.fillRect(0,0,595,842)
- ctx.fillStyle='#172921'
- function line(y,left=40,right=555,width=.55){
-  ctx.fillRect(left,y,right-left,width)
- }
- function text(value,x,y,size=11,bold=false,align='left',width=510){
-  ctx.font=(bold?'bold ':'')+size+'px Arial, sans-serif'
-  ctx.textAlign=align
-  ctx.fillText(value,x,y,width)
- }
- function row(title,value,y,size=12){
-  text(title,40,y,11)
-  text(value,555,y,size,true,'right',342)
-  line(y+10,40,555,.3)
- }
- const fileId=ticket?'Orden-'+num(ticket.order.root)+'-Hoja-'+num(ticket.order.no):'Borrador-'+draft
- text('Despacho de semillas',40,48,18,true)
- text(heading(),40,65,10,true)
- Array.from(el('stamp').childNodes).filter(node=>node.nodeType===3).forEach((node,i)=>{
-  text(node.textContent,555,49+14*i,10,false,'right')
- })
- line(75,40,555,1.5)
- row('Total de semillas para el lote',el('t').textContent+' kg',116,21)
- row('Big Bags a despachar',el('bags').textContent,155,16)
- text(el('dispatch').textContent,555,184,10,false,'right')
- document.querySelectorAll('aside > article').forEach((item,i)=>{
-  row(item.firstChild.textContent,item.querySelector('strong').textContent,219+i*39)
- })
- line(421,40,555,1.5)
- text('Registro de retiro',40,454,15,true)
- text(el('paperBalance').textContent,555,454,10,true,'right')
- document.querySelectorAll('.record').forEach((item,i)=>{
-  row(item.firstChild.textContent,item.querySelector('strong').textContent,476+i*25,11)
- })
- text('Observaciones',40,603,11,true)
- line(605,128)
- for(const y of [641,677,713])line(y)
- ;['Tolvero','Despachante'].forEach((name,i)=>{
-  const x=155+285*i
-  line(775,x-115,x+115)
-  text(name,x,791,11,true,'center')
-  text(el(i===0?'operatorName':'senderName').textContent,x,806,10,false,'center',225)
- })
+ ctx.fillRect(0,0,sheet.width,sheet.height)
+ const svg=new XMLSerializer().serializeToString(el('receipt'))
+ const src=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}))
+ try{
+  const img=new Image()
+  img.src=src
+  await img.decode()
+  ctx.drawImage(img,0,0,sheet.width,sheet.height)
+ }catch{
+  el('actual').textContent='No se pudo crear el PDF. Usá Imprimir.'
+  return
+ }finally{URL.revokeObjectURL(src)}
  sheet.toBlob(image=>{
   if(!image){el('actual').textContent='No se pudo crear el PDF. Usá Imprimir.';return}
   const pdf=makePdf(image,sheet.width,sheet.height)

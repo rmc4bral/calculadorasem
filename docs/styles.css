@@ -1,45 +1,10 @@
 *{box-sizing:border-box}
-.paper{display:none}
+#receipt{display:none}
 @page{size:A4 portrait;margin:0}
 @media print{
- article{display:flex;justify-content:space-between;align-items:center} article strong{font-size:12pt} .bags small{display:block} h2{margin:0} html,body{margin:0;padding:0;background:white;color:#172921;font:11pt Arial,sans-serif}
- main{width:100%;max-width:none;margin:0;padding:0 14mm}
- header,form,footer,dialog,svg,.hero br{display:none}
- .paper,section{display:block}
- section{height:148.5mm;padding-top:13mm;border-bottom:0.45mm solid #223d30}
- aside{border:0;border-radius:0;overflow:visible}
- .heading{display:flex;justify-content:space-between;align-items:center;height:15mm;border-bottom:0.6mm solid #223d30;padding-bottom:4mm}
- .heading b{white-space:nowrap;font-size:19pt;letter-spacing:-.5pt}
- time{text-align:right;font-size:10.5pt;line-height:1.5}
- .hero{background:white;color:inherit;display:flex;align-items:center;height:22mm;padding:0;font-weight:bold;font-size:13pt;border-bottom:.3mm solid #83938b}
- .hero b{color:#173f2e;margin:0 0 0 auto;font-size:22pt;letter-spacing:-.6pt}
- .hero span{color:inherit;margin-left:1.5mm;font-size:14pt}
- aside>div:nth-child(2){background:white!important;padding:3mm 0!important;height:22mm;border-bottom:.3mm solid #83938b}
- #bags{font-size:17pt!important}
- #dispatch{font-size:10.5pt;color:#172921!important;text-align:right}
- article{height:13mm;padding:0;margin:0;font-size:11.5pt;border-bottom:.2mm solid #b6c2bb}
- aside>div article{height:8mm;font-size:12pt;border:0;font-weight:bold}
- article strong{font-size:12pt}
- .manual{position:relative;height:147mm;padding:7mm 0 12mm;display:flex;flex-direction:column}
- .manual h2{font-size:14pt;margin:0 0 2mm;letter-spacing:0}
- .write{height:13mm;display:flex;align-items:flex-end;gap:3mm;font-weight:bold}
- .write:after{content:"";flex:1;border-bottom:.25mm solid #637069}
- .signatures{position:absolute;bottom:11mm;left:0;right:0;display:flex;justify-content:space-between;text-align:center}
- .signatures div{width:45%;border-top:.35mm solid #25352c;padding-top:2.5mm;line-height:1.4}
- .signatures b{display:block}
-}
-@media print{
- dialog{display:none!important}
- .record{height:10mm;display:flex;align-items:center;justify-content:space-between;border-bottom:.2mm solid #ccd6ca;gap:5mm}
- .record strong{font-size:11pt;max-width:132mm}
-}
-@media print{
- .signatures span{display:block;font-size:10pt;overflow-wrap:anywhere}
-}
-@media print{
- .record{height:8.8mm}
- .record strong{font-size:10pt}
- .manual .write{height:11.5mm}
+ html,body,main{margin:0;padding:0;background:white}
+ main>:not(#receipt){display:none!important}
+ #receipt{display:block;width:210mm;height:296.8mm;print-color-adjust:exact}
 }
 @media screen{
  main{--gap:clamp(9px,1vw,18px);--pad:clamp(14px,1.5vw,27px);width:93%;margin:0 auto}
@@ -148,11 +113,6 @@
   #pending td::before{content:attr(data-label);color:var(--sub)}
   #pending td:last-child button{width:100%}
  }
-}
-@media print{
- #pending{display:none!important}
- #paperNo{font-size:10pt;margin-top:1mm}
- #paperBalance{float:right;font-size:10pt;font-weight:normal}
 }
 @media screen and (min-width:760px) and (max-height:870px){
  body:has(#pending:not([hidden])){--compact:clamp(4px,.7vh,6px)}
