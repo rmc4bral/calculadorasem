@@ -52,6 +52,8 @@ function table(id,records,empty){
  for(const row of records){
   const tr=body.insertRow()
   row.forEach(value=>tr.insertCell().textContent=value)
+  if(id!=='moves')continue
+  tr.cells[1].className=row[1]==='Ingreso'?'income':'out'
   if(row[1]==='Despacho'){
    tr.lastChild.className='out'
    const ticket=filtered[tr.sectionRowIndex].order
@@ -67,12 +69,15 @@ function table(id,records,empty){
  }
 }
 const localDay=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+function matchesTreatment(r,value){
+ return !value||r.treated===(value==='yes')
+}
 function filter(){
- const from=get('from').value,to=get('to').value,type=get('type').value,variety=get('filter').value
+ const from=get('from').value,to=get('to').value,type=get('type').value,variety=get('filter').value,treatment=get('moveTreatment').value
  const invalid=from&&to&&from>to
  filtered=rows.filter(r=>{
   const day=localDay(new Date(r.at))
-  return (!from||day>=from)&&(!to||day<=to)&&(!type||(type==='Ingresos')===(r.g>0))&&(!variety||key(r)===variety)
+  return matchesTreatment(r,treatment)&&(!from||day>=from)&&(!to||day<=to)&&(!type||(type==='Ingresos')===(r.g>0))&&(!variety||key(r)===variety)
  })
  const incoming=filtered.reduce((s,r)=>s+Math.max(0,r.g),0)
  const outgoing=filtered.reduce((s,r)=>s-Math.min(0,r.g),0)
@@ -81,20 +86,16 @@ function filter(){
  table('moves',filtered.map(r=>[new Date(r.at).toLocaleString('es-AR',{hourCycle:'h23'}),r.g>0?'Ingreso':'Despacho',r.order?Inventory.number(r.order.root)+' / '+Inventory.number(r.order.no):'—',label(r),r.farm||'—',r.lot||'—',r.contractor||'—',r.operator||'—',r.sender||'—',kg(r.g)]),invalid?'La fecha inicial debe ser anterior o igual a la final.':'Sin movimientos para mostrar.')
  drawSelection()
 }
-const filters=['from','to','type','filter']
+const filters=['from','to','type','filter','moveTreatment']
 filters.forEach(id=>get(id).onchange=()=>{selected.clear();filter()})
 get('clear').onclick=()=>{selected.clear();filters.forEach(id=>get(id).value='');filter()}
-async function refresh(){
- try{
-  rows=(await Inventory.all()).sort((a,b)=>b.at.localeCompare(a.at))
-  items=balances(rows)
-  const list=[...items.values()].sort((a,b)=>label(a).localeCompare(label(b),'es'))
+function sortedStock(){
+ return [...items.values()].sort((a,b)=>label(a).localeCompare(label(b),'es'))
+}
+function renderStock(){
+  const list=sortedStock().filter(r=>matchesTreatment(r,get('stockTreatment').value))
   get('total').textContent=kg(list.reduce((s,r)=>s+r.g,0))
-  const chosen=get('filter').value
-  get('filter').replaceChildren(new Option('Todas',''),...list.map(r=>new Option(label(r),key(r))))
-  if(items.has(chosen))get('filter').value=chosen
-  suggestions()
-  table('list',list.map(r=>[r.grain,r.name,r.treated?'Sí':'No',kg(r.g)]),'Registrá el primer ingreso para empezar.')
+  table('list',list.map(r=>[r.grain,r.name,r.treated?'Sí':'No',kg(r.g)]),items.size?'No hay variedades con esa condición.':'Registrá el primer ingreso para empezar.')
   const sums=grains.map(grain=>list.reduce((s,r)=>s+(r.grain===grain?r.g:0),0))
   get('chart').replaceChildren(...grains.map((grain,i)=>{
    const bar=make('div'),track=make('i'),fill=make('b')
@@ -104,6 +105,18 @@ async function refresh(){
    bar.append(make('span',grain),track,make('strong',kg(sums[i])))
    return bar
   }))
+}
+get('stockTreatment').onchange=renderStock
+async function refresh(){
+ try{
+  rows=(await Inventory.all()).sort((a,b)=>b.at.localeCompare(a.at))
+  items=balances(rows)
+  const list=sortedStock()
+  const chosen=get('filter').value
+  get('filter').replaceChildren(new Option('Todas',''),...list.map(r=>new Option(label(r),key(r))))
+  if(items.has(chosen))get('filter').value=chosen
+  suggestions()
+  renderStock()
   filter()
  }catch(e){show('No se pudo leer la base local. '+e.message,true)}
 }

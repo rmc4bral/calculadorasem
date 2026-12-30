@@ -27,14 +27,17 @@ td:last-child,th:last-child{text-align:right;white-space:nowrap;font-weight:600}
 td[colspan]{text-align:center;white-space:normal;font-weight:400;padding:21px;color:var(--sub)}
 tbody tr:hover{background:#ffffffba}
 .history{margin-top:14px}
-.filters{grid-template-columns:1fr 1fr 1fr 1.7fr auto;align-items:end;margin-top:10px;gap:10px}
+.filters{grid-template-columns:1fr 1fr 1fr 1fr 1.5fr auto;align-items:end;margin-top:10px;gap:10px}
 #clear{height:36px}
 .tablebar{padding:10px 0;gap:7px}
 #summary{display:flex;align-items:center;flex-wrap:wrap;gap:6px 0}
 #summary b{font-weight:500;font-size:12px}
 #summary b+b{border-left:1px solid var(--edge);padding-left:14px;margin-left:14px}
-#summary b:nth-child(2){color:var(--accent)}
-#summary b:nth-child(3),.out{color:#985027}
+#summary b:nth-child(2),.income{color:#087440}
+#summary b:nth-child(3),.out{color:#b3202d}
+#moves .income,#moves .out{font-weight:600}
+#stockTreatment{width:auto;height:32px;padding:4px 9px;margin-right:auto}
+#stockTreatment:not(:has(option:first-child:checked)){border-color:var(--accent);color:var(--accent)}
 #moves td:nth-child(2){min-width:112px;white-space:nowrap}
 #moves td:nth-child(4){min-width:140px}
 .pick{width:38px;min-width:38px;text-align:center;padding:4px}

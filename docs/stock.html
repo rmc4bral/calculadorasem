@@ -1,6 +1,6 @@
 <!doctype html><html lang="es-AR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stock de semillas</title><link rel="stylesheet" href="ui.css?v=1"><link rel="stylesheet" href="stock.css?v=5"></head>
+<title>Stock de semillas</title><link rel="stylesheet" href="ui.css?v=1"><link rel="stylesheet" href="stock.css?v=6"></head>
 <body><main>
 <header><div><h1>Stock de semillas</h1></div>
 <div class="tools"><button id="backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Guardar respaldo</button><button id="restore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7M12 7v6l3 2"/></svg>Restaurar</button><input hidden type="file" id="file" accept=".json,application/json"></div></header>
@@ -23,13 +23,14 @@
 </template>
 <button class="primary" id="add">Registrar ingreso</button>
 <output id="notice" role="status"></output></form>
-<section><div class="title"><h2>Stock actual</h2><strong id="total">—</strong></div>
+<section><div class="title"><h2>Stock actual</h2><select id="stockTreatment" aria-label="Filtrar stock por inoculación"><option value="">Todas</option><option value="yes">Inoculadas</option><option value="no">Crudas</option></select><strong id="total" aria-live="polite">—</strong></div>
 <div id="chart" aria-label="Stock en kilogramos por tipo de grano"></div>
 <div class="scroll holdings"><table><thead><tr><th>Grano</th><th>Variedad</th><th>Inoculada</th><th>Stock</th></tr></thead><tbody id="list"></tbody></table></div>
 </section></div>
 <section class="history"><div class="title"><h2>Movimientos</h2><button id="csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v5h16v-5M8 12l4 4 4-4M12 16V3"/></svg>Exportar CSV</button></div>
 <div class="filters"><label>Desde<input type="date" id="from"></label><label>Hasta<input type="date" id="to"></label>
 <label>Movimiento<select id="type"><option value="">Todos</option><option>Ingresos</option><option>Despachos</option></select></label>
+<label>Inoculación<select id="moveTreatment"><option value="">Todas</option><option value="yes">Inoculadas</option><option value="no">Crudas</option></select></label>
 <label>Variedad<select id="filter"><option value="">Todas</option></select></label><button id="clear">Limpiar</button></div>
 <div class="tablebar"><div id="summary" role="status"></div>
 <div class="selection" id="selection">
@@ -45,4 +46,4 @@
 <div class="bottom"><span id="problem" role="alert" class="error"></span>
 <button type="button" id="cancel">Cancelar</button><button type="submit" id="apply"></button></div>
 </form></dialog>
-<script src="inventory.js?v=3"></script><script src="stock.js?v=5"></script></body></html>
+<script src="inventory.js?v=3"></script><script src="stock.js?v=6"></script></body></html>
