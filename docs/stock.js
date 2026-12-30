@@ -55,10 +55,11 @@ function filter(){
  get('summary').replaceChildren(...[filtered.length+' movimientos','Ingresos '+kg(incoming),'Despachos '+kg(outgoing),'Variación '+kg(incoming-outgoing)].map(s=>make('b',s)))
  get('csv').disabled=!filtered.length
  table('moves',filtered.map(r=>[new Date(r.at).toLocaleString('es-AR',{hourCycle:'h23'}),r.g>0?'Ingreso':'Despacho',label(r),r.farm||'—',r.lot||'—',r.contractor||'—',r.operator||'—',r.sender||'—',kg(r.g)]),invalid?'La fecha inicial debe ser anterior o igual a la final.':'Sin movimientos para mostrar.')
+ drawSelection()
 }
 const filters=['from','to','type','filter']
-filters.forEach(id=>get(id).onchange=filter)
-get('clear').onclick=()=>{filters.forEach(id=>get(id).value='');filter()}
+filters.forEach(id=>get(id).onchange=()=>{selected.clear();filter()})
+get('clear').onclick=()=>{selected.clear();filters.forEach(id=>get(id).value='');filter()}
 async function refresh(){
  try{
   rows=(await Inventory.all()).sort((a,b)=>b.at.localeCompare(a.at))
@@ -111,5 +112,163 @@ get('csv').onclick=()=>{
  const escape=x=>'"'+String(x??'').replace(/^[\s]*[=+@-]/,"'$&").replaceAll('"','""')+'"'
  const data=filtered.map(r=>[new Date(r.at).toLocaleString('es-AR',{hourCycle:'h23'}),r.g>0?'Ingreso':'Despacho',r.grain,r.name,r.treated?'Sí':'No',r.farm,r.lot,r.contractor,r.operator,r.sender,String(Math.abs(r.g)/1000).replace('.',',')])
  download('Movimientos.csv','text/csv;charset=utf-8','\uFEFFFecha;Movimiento;Grano;Variedad;Inoculada;Campo;Lote;Contratista;Tolvero;Despachante;Kg\r\n'+data.map(row=>row.map(escape).join(';')).join('\r\n'))
+}
+
+
+const selected=new Set()
+let before=[],deleting=false,lastChange=null
+function updateSelection(){
+ const n=selected.size
+ get('all').disabled=!filtered.length
+ get('all').checked=n>0&&n===filtered.length
+ get('all').indeterminate=n>0&&n<filtered.length
+ get('selection').hidden=!n
+ get('count').textContent=n===1?'1 movimiento seleccionado':n+' movimientos seleccionados'
+}
+function drawSelection(){
+ const visible=new Set(filtered.map(r=>r.id))
+ for(const id of selected)if(!visible.has(id))selected.delete(id)
+ filtered.forEach((r,i)=>{
+  const td=get('moves').rows[i].insertCell(0)
+  td.className='pick'
+  const input=make('input')
+  input.type='checkbox'
+  input.checked=selected.has(r.id)
+  input.setAttribute('aria-label','Seleccionar '+label(r)+' · '+kg(r.g)+' · '+new Date(r.at).toLocaleString('es-AR'))
+  input.onchange=()=>{
+   if(input.checked)selected.add(r.id)
+   else selected.delete(r.id)
+   updateSelection()
+  }
+  td.append(input)
+ })
+ updateSelection()
+}
+function selectAll(enabled){
+ selected.clear()
+ if(enabled)filtered.forEach(r=>selected.add(r.id))
+ get('moves').querySelectorAll('input').forEach(input=>input.checked=enabled)
+ updateSelection()
+}
+get('all').onchange=e=>selectAll(e.target.checked)
+get('deselect').onclick=()=>selectAll(false)
+
+function editor(r,index){
+ const box=make('div')
+ box.className='change'
+ const title=(r.g>0?'Ingreso':'Despacho')+' · '+label(r)+' · '+kg(Math.abs(r.g))
+ box.append(make('h3',(index+1)+'. '+title))
+ if(deleting){
+  box.append(make('span',[new Date(r.at).toLocaleString('es-AR',{hourCycle:'h23'}),r.farm,r.lot,r.contractor].filter(Boolean).join(' · ')))
+  return box
+ }
+ const fields=make('div'),destination=make('div')
+ fields.className=destination.className='fields'
+ destination.style.marginTop='12px'
+ box.append(fields,destination)
+ function field(key,title,value,options,max,group=fields){
+  const caption=make('label',title)
+  const control=make(options?'select':'input')
+  if(options)for(const opt of options)control.add(new Option(opt,opt))
+  control.name=key
+  if(max)control.maxLength=max
+  if(key==='at'){
+   control.type='datetime-local'
+   control.step='1'
+   caption.className='wide'
+  }
+  if(key==='weight')control.inputMode='decimal'
+  control.value=value??''
+  control.required=!['operator','sender'].includes(key)
+  caption.append(control)
+  group.append(caption)
+  return control
+ }
+ const kind=field('kind','Movimiento',r.g>0?'Ingreso':'Despacho',['Ingreso','Despacho'])
+ const date=new Date(r.at)
+ field('at','Fecha y hora',localDay(date)+'T'+date.toTimeString().slice(0,8))
+ field('weight','Kg',String(Math.abs(r.g)/1000).replace('.',','))
+ field('grain','Grano',r.grain,grains)
+ field('name','Variedad o marca',r.name,null,45).parentElement.className='wide'
+ field('treated','Inoculada',r.treated?'Sí':'No',['Sí','No'])
+ for(const [key,title,max] of [['farm','Campo',55],['lot','N° de lote',35],['contractor','Contratista',55],['operator','Tolvero',42],['sender','Despachante',42]]){
+  const input=field(key,title,r[key],null,max,destination)
+  if(['farm','contractor','sender'].includes(key))input.parentElement.className='wide'
+ }
+ kind.onchange=()=>{
+  destination.hidden=kind.value==='Ingreso'
+  destination.querySelectorAll('input').forEach(input=>input.disabled=destination.hidden)
+ }
+ kind.onchange()
+ return box
+}
+function review(remove){
+ before=filtered.filter(r=>selected.has(r.id))
+ if(!before.length)return
+ deleting=remove
+ const count=before.length===1?'1 movimiento':before.length+' movimientos'
+ get('heading').textContent=(remove?'Borrar ':'Editar ')+count
+ get('explanation').textContent=remove?'Revisá la lista antes de confirmar. Al borrar ingresos se restan los kg y al borrar despachos se devuelven al stock.':'Corregí los datos de cada fila. Ingresá los kg totales con coma decimal. El stock se recalculará al guardar todos los cambios.'
+ get('changes').replaceChildren(...before.map(editor))
+ get('problem').textContent=''
+ get('apply').textContent=remove?'Confirmar borrado':'Guardar cambios'
+ get('apply').classList.toggle('danger',remove)
+ get('review').showModal()
+ get('changes').scrollTop=0
+ if(remove)get('cancel').focus()
+}
+get('edit').onclick=()=>review(false)
+get('remove').onclick=()=>review(true)
+get('cancel').onclick=()=>get('review').close()
+function corrected(old,i){
+ const box=get('changes').children[i]
+ const val=k=>box.querySelector('[name="'+k+'"]').value.trim()
+ const g=grams(val('weight'))
+ if(!g)throw Error('Fila '+(i+1)+': ingresá kg positivos con hasta tres decimales.')
+ const at=val('at')
+ const time=new Date(at)
+ const original=new Date(old.at)
+ const unchanged=localDay(original)+'T'+original.toTimeString().slice(0,8)
+ const r={...old,at:(at.length===16?at+':00':at)===unchanged?old.at:time.toISOString(),
+  name:clean(val('name')),grain:val('grain'),treated:val('treated')==='Sí',g:val('kind')==='Ingreso'?g:-g}
+ if(old.g!==r.g){delete r.bags;delete r.gramsPerBag}
+ for(const k of ['farm','lot','contractor','operator','sender']){
+  if(r.g<0)r[k]=val(k)
+  else delete r[k]
+ }
+ return r
+}
+function status(message,error=false){
+ get('result').textContent=message
+ get('result').classList.toggle('error',error)
+ get('undo').hidden=!lastChange
+}
+get('correction').onsubmit=async e=>{
+ e.preventDefault()
+ if(get('apply').disabled)return
+ get('apply').disabled=get('cancel').disabled=true
+ try{
+  const after=deleting?[]:before.map(corrected)
+  await Inventory.revise(before,after)
+  lastChange={before,after}
+  get('review').close()
+  selected.clear()
+  status((deleting?'Movimientos borrados':'Movimientos guardados')+' · '+before.length)
+  await refresh()
+ }catch(err){get('problem').textContent=err.message}
+ finally{get('apply').disabled=get('cancel').disabled=false}
+}
+get('review').oncancel=e=>{if(get('apply').disabled)e.preventDefault()}
+get('undo').onclick=async()=>{
+ if(!lastChange)return
+ get('undo').disabled=true
+ try{
+  await Inventory.revise(lastChange.after,lastChange.before)
+  lastChange=null
+  selected.clear()
+  status('Se deshizo la última corrección.')
+  await refresh()
+ }catch(err){status(err.message,true)}
+ finally{get('undo').disabled=false}
 }
 Inventory.watch(refresh)

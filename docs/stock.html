@@ -1,6 +1,6 @@
 <!doctype html><html lang="es-AR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stock de semillas</title><link rel="stylesheet" href="stock.css?v=1"></head>
+<title>Stock de semillas</title><link rel="stylesheet" href="stock.css?v=2"></head>
 <body><main>
 <header><div><small>CALCULADORA DE SIEMBRA</small><h1>Stock de semillas</h1></div>
 <div class="tools"><button id="backup">Guardar respaldo</button><button id="restore">Restaurar</button><input hidden type="file" id="file" accept=".json,application/json"></div></header>
@@ -23,5 +23,17 @@
 <label>Movimiento<select id="type"><option value="">Todos</option><option>Ingresos</option><option>Despachos</option></select></label>
 <label>Variedad<select id="filter"><option value="">Todas</option></select></label><button id="clear">Limpiar</button></div>
 <div id="summary" role="status"></div>
-<div class="scroll"><table><thead><tr><th>Fecha y hora</th><th>Movimiento</th><th>Variedad</th><th>Campo</th><th>Lote</th><th>Contratista</th><th>Tolvero</th><th>Despachante</th><th>Cantidad</th></tr></thead><tbody id="moves"></tbody></table></div>
-</section></main><script src="inventory.js?v=1"></script><script src="stock.js?v=1"></script></body></html>
+<div class="selection" id="selection" hidden>
+<b id="count"></b><button id="deselect">Quitar selección</button>
+<button id="edit">Editar</button><button id="remove" class="danger">Borrar</button></div>
+<div class="result" role="status"><span id="result"></span> <button id="undo" hidden>Deshacer</button></div>
+<div class="scroll"><table><thead><tr><th class="pick"><input type="checkbox" id="all" aria-label="Seleccionar todos los movimientos filtrados" title="Seleccionar todos los movimientos filtrados"></th><th>Fecha y hora</th><th>Movimiento</th><th>Variedad</th><th>Campo</th><th>Lote</th><th>Contratista</th><th>Tolvero</th><th>Despachante</th><th>Cantidad</th></tr></thead><tbody id="moves"></tbody></table></div>
+</section></main>
+<dialog id="review" aria-labelledby="heading">
+<form id="correction">
+<h2 id="heading"></h2><p id="explanation"></p>
+<div id="changes"></div>
+<div class="bottom"><span id="problem" role="alert" class="error"></span>
+<button type="button" id="cancel">Cancelar</button><button type="submit" id="apply"></button></div>
+</form></dialog>
+<script src="inventory.js?v=2"></script><script src="stock.js?v=2"></script></body></html>

@@ -42,7 +42,7 @@ const Inventory=(()=>{
      (r.g<0&&['farm','lot','contractor'].some(k=>typeof r[k]!=='string'||!r[k].trim())))
     throw Error('Movimiento inválido. Revisá los datos.')
  }
- async function transact(incoming){
+ async function transact(incoming,originals=[]){
   const connection=await db
   return new Promise((resolve,reject)=>{
    // La lectura de saldo y el alta ocurren dentro de una sola transacción, incluso con varias pestañas.
@@ -54,6 +54,12 @@ const Inventory=(()=>{
      const rows=request.result
      if(!incoming){result=rows;return}
      const seen=new Map(rows.map(r=>[r.id,r]))
+     // Comparar los originales evita sobrescribir cambios hechos en otra pestaña.
+     for(const old of originals){
+      if(JSON.stringify(seen.get(old.id))!==JSON.stringify(old))
+       throw Error('Otro registro cambió en una pestaña distinta. Cancelá y revisá la selección.')
+      seen.delete(old.id)
+     }
      const additions=[]
      for(const r of incoming){
       validate(r)
@@ -64,10 +70,11 @@ const Inventory=(()=>{
       seen.set(r.id,r)
       additions.push(r)
      }
-     const totals=balances([...rows,...additions])
+     const totals=balances(seen.values())
      for(const item of totals.values())if(item.g<0)throw Error('Stock insuficiente para '+label(item)+'.')
+     for(const old of originals)store.delete(old.id)
      for(const r of additions)store.add(r)
-     result=additions.length
+     result=originals.length||additions.length
     }catch(e){problem=e;tx.abort()}
    }
    tx.onabort=()=>reject(problem||tx.error||Error('No se guardó el movimiento.'))
@@ -75,5 +82,5 @@ const Inventory=(()=>{
   })
  }
  const save=r=>transact([{...r,id:crypto.randomUUID(),at:new Date().toISOString()}])
- return {grains,clean,key,label,kg,grams,watch,balances,save,all:()=>transact(),merge:transact}
+ return {grains,clean,key,label,kg,grams,watch,balances,save,all:()=>transact(),merge:transact,revise:(before,after)=>transact(after,before)}
 })()
