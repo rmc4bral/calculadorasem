@@ -72,10 +72,29 @@ el('copyQty').onclick=()=>{
  el('quantity').value=fmt(el('unit').value==='bags'?suggestedBags:suggestedKg,3)
  updateDelivery()
 }
-el('printTicket').onclick=()=>{
+function readyToPrint(){
  preparePrint()
- if(document.querySelector('form').reportValidity()&&el('delivery').reportValidity())window.print()
+ for(const form of document.forms){
+  if(!form.reportValidity())return false
+ }
+ return true
 }
+el('printTicket').addEventListener('click',()=>{
+ if(!readyToPrint())return
+ let started=false
+ const onStart=()=>{started=true}
+ window.addEventListener('beforeprint',onStart,{once:true})
+ try{
+  window.print()
+  setTimeout(()=>{
+   window.removeEventListener('beforeprint',onStart)
+   if(!started)el('actual').textContent='Si no se abrió la impresión, usá Descargar PDF.'
+  },1200)
+ }catch{
+  window.removeEventListener('beforeprint',onStart)
+  el('actual').textContent='El navegador bloqueó la impresión. Usá Descargar PDF.'
+ }
+})
 calc()
 function preparePrint(){
  calc()
@@ -83,3 +102,89 @@ function preparePrint(){
  el('stamp').innerHTML='Fecha&nbsp; '+now.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'})+'<br>Hora&nbsp; '+now.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
 }
 window.addEventListener('beforeprint',preparePrint)
+
+// Independent A4 export for browsers without a working print dialog.
+el('pdfTicket').addEventListener('click',()=>{
+ if(!readyToPrint())return
+ const sheet=document.createElement('canvas')
+ sheet.width=2480
+ sheet.height=3508
+ const ctx=sheet.getContext('2d')
+ ctx.scale(sheet.width/595,sheet.height/842)
+ ctx.fillStyle='white'
+ ctx.fillRect(0,0,595,842)
+ ctx.fillStyle='#172921'
+ function line(y,left=40,right=555,width=.55){
+  ctx.fillRect(left,y,right-left,width)
+ }
+ function text(value,x,y,size=11,bold=false,align='left',width=510){
+  ctx.font=(bold?'bold ':'')+size+'px Arial, sans-serif'
+  ctx.textAlign=align
+  ctx.fillText(value,x,y,width)
+ }
+ function row(title,value,y,size=12){
+  text(title,40,y,11)
+  text(value,555,y,size,true,'right',342)
+  line(y+10,40,555,.3)
+ }
+ text('Despacho de semillas',40,60,19,true)
+ Array.from(el('stamp').childNodes).filter(node=>node.nodeType===3).forEach((node,i)=>{
+  text(node.textContent,555,49+14*i,10,false,'right')
+ })
+ line(75,40,555,1.5)
+ row('Total de semillas para el lote',el('t').textContent+' kg',116,21)
+ row('Big Bags a despachar',el('bags').textContent,155,16)
+ text(el('dispatch').textContent,555,184,10,false,'right')
+ document.querySelectorAll('aside > article').forEach((item,i)=>{
+  row(item.firstChild.textContent,item.querySelector('strong').textContent,219+i*39)
+ })
+ line(421,40,555,1.5)
+ text('Registro de retiro',40,454,15,true)
+ document.querySelectorAll('.record').forEach((item,i)=>{
+  row(item.firstChild.textContent,item.querySelector('strong').textContent,485+i*36,11)
+ })
+ text('Observaciones',40,603,11,true)
+ line(605,128)
+ for(const y of [641,677,713])line(y)
+ ;['Tolvero','Despachante'].forEach((name,i)=>{
+  const x=155+285*i
+  line(775,x-115,x+115)
+  text(name,x,791,11,true,'center')
+  text('Firma y aclaración',x,806,10,false,'center')
+ })
+ sheet.toBlob(image=>{
+  if(!image){el('actual').textContent='No se pudo crear el PDF. Usá Imprimir.';return}
+  const pdf=makePdf(image,sheet.width,sheet.height)
+  const url=URL.createObjectURL(pdf)
+  const link=document.createElement('a')
+  link.href=url
+  link.download='Despacho-semillas.pdf'
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  setTimeout(()=>URL.revokeObjectURL(url),60000)
+ },'image/jpeg',.97)
+})
+
+// Embed the full-resolution JPEG in one PDF page. Offsets are byte counts.
+function makePdf(jpeg,width,height){
+ const parts=['%PDF-1.4\n'],offsets=[]
+ let length=parts[0].length
+ function add(...chunks){
+  offsets.push(length)
+  for(const part of [offsets.length+' 0 obj\n',...chunks,'\nendobj\n']){
+   parts.push(part)
+   length+=typeof part==='string'?part.length:part.size
+  }
+ }
+ add('<< /Type /Catalog /Pages 2 0 R >>')
+ add('<< /Type /Pages /Count 1 /Kids [3 0 R] >>')
+ add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.276 841.89] /Resources << /XObject << /Image 4 0 R >> >> /Contents 5 0 R >>')
+ add('<< /Type /XObject /Subtype /Image /Width '+width+' /Height '+height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.size+' >>\nstream\n',jpeg,'\nendstream')
+ const draw='q 595.276 0 0 841.89 0 0 cm /Image Do Q\n'
+ add('<< /Length '+draw.length+' >>\nstream\n'+draw+'endstream')
+ parts.push('xref\n0 6\n0000000000 65535 f \n')
+ for(const offset of offsets)parts.push(String(offset).padStart(10,'0')+' 00000 n \n')
+ parts.push('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+length+'\n%%EOF\n')
+ return new Blob(parts,{type:'application/pdf'})
+}

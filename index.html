@@ -82,18 +82,18 @@ select{font:inherit;color:inherit;background:#eff2ec;border:1px solid #ccd6ca;pa
  .signatures b{display:block}
 }
 @media screen{
- main{max-width:1320px;margin:0 auto;padding:clamp(10px,3vh,35px) 2vw}
+ main{max-width:none;margin:0 auto;padding:clamp(6px,1.6vh,20px) 1.35vw}
  header{margin-bottom:clamp(10px,2vh,22px)}
  h1{font-size:clamp(24px,3vw,34px)}
- section{gap:1.25vw;display:grid;grid-template-columns:1fr .96fr 1.1fr}
- form,.hero{padding:clamp(14px,1.65vw,24px)}
+ section{gap:1vw;display:grid;grid-template-columns:1fr .96fr 1.1fr}
+ form,.hero{padding:clamp(12px,1.3vw,22px)}
  form{overflow:visible}
  h2{margin-bottom:clamp(10px,1.6vh,18px)}
  label,#weightRow{margin:clamp(8px,1.75vh,17px) 0 6px}
  input{font-size:18px;padding:clamp(6px,1.25vh,12px) 10px}
  select,nav button{padding:7px}
  small{margin-top:6px}
- .hero{height:clamp(135px,21vh,190px)}
+ .hero{height:clamp(115px,18vh,165px)}
  .hero svg{max-height:50%;width:100%}
  .hero b{font-size:clamp(34px,3.6vw,50px);margin:5px 0}
  aside{display:flex;flex-direction:column}
@@ -109,25 +109,69 @@ select{font:inherit;color:inherit;background:#eff2ec;border:1px solid #ccd6ca;pa
  #copyQty,#printTicket,dialog button{border-radius:8px;padding:12px;background:#e5f2d8;margin:14px 0 4px}
  #copyQty:disabled{opacity:.5;cursor:default}
  #actual{margin-bottom:15px}
- #printTicket{background:#215841;color:white;margin:auto 0 0;font-size:16px}
+ #printTicket{background:#215841;color:white;margin:0;font-size:15px}
  #printTicket:hover{background:#123f31}
  #copyQty:hover{background:#d0ebac}
  dialog{border:none;border-radius:14px;color:inherit;width:min(530px,92vw);line-height:1.65;padding:24px}
  dialog::backdrop{background:#102e2266}
  dialog button{display:block;margin-left:auto}
 }
-@media screen and (max-height:740px) and (min-width:901px){
+@media screen and (max-height:800px) and (min-width:760px){
  main{padding-block:10px}header{margin-bottom:10px}
  form,.hero{padding:14px}
  label,#weightRow{margin:8px 0 4px;font-size:14px}
  input{padding:6px 9px;font-size:17px}
  h2{font-size:19px;margin-bottom:9px}
- .hero{height:128px}
+ .hero{height:116px}
  small{font-size:12px}
  aside>article{padding:6px 0;font-size:14px}
  select,nav button{padding:5px}
 }
-@media screen and (max-width:900px){
+@media screen {
+ .pair,.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .pair>div{min-width:0}
+ .actions{margin-top:auto}
+ #pdfTicket{border:1px solid #215841;border-radius:8px;color:#215841}
+ .actions button{padding:10px 4px}
+ #delivery label{margin-top:clamp(10px,2vh,20px)}
+ .hero svg{height:42%}
+}
+@media screen and (min-width:760px) and (max-width:1100px){
+ form,.hero{padding:10px}
+ main{padding-inline:8px}
+ section{grid-template-columns:1fr 1fr 1.04fr}
+ h2{font-size:17px}
+ nav button,.actions button,#copyQty,.pair label{font-size:12px}
+ label,aside>article,aside>div article{font-size:13px}
+ strong{font-size:15px}
+ #delivery input,input{font-size:15px;padding-inline:6px}
+ .field{font-size:13px}
+ div.field{padding-right:6px}
+ .pair{gap:6px}
+ #dispatch{font-size:12px}
+}
+@media screen and (min-width:760px) and (max-height:600px){
+ main{padding-block:5px}
+ header{margin-bottom:5px}
+ header svg{width:30px;height:30px}
+ header button{padding-block:5px}
+ h1{font-size:23px}
+ form,.hero{padding:9px 11px}
+ h2{font-size:17px;margin-bottom:5px}
+ label,#weightRow,#delivery label{margin:6px 0 3px}
+ input,#delivery input{font-size:15px;padding-block:5px}
+ small{font-size:11.5px;line-height:1.2;margin-top:4px}
+ .hero{height:88px;font-size:14px}
+ .hero b{font-size:30px;margin-top:2px}
+ .hero svg{height:33%}
+ aside>div:nth-child(2){padding:6px 10px!important}
+ #bags{font-size:21px!important}
+ aside>article{padding:4px 0}
+ #copyQty{margin:8px 0 2px;padding:7px}
+ #actual{margin-bottom:6px}
+ .actions button{padding-block:7px}
+}
+@media screen and (max-width:759px){
  section{grid-template-columns:1fr 1fr;gap:14px}
  aside{grid-column:1/-1}
  .hero svg{max-width:360px}
@@ -156,7 +200,7 @@ select{font:inherit;color:inherit;background:#eff2ec;border:1px solid #ccd6ca;pa
 <label for=s>Distancia entre surcos</label><div class=field><input id=s inputmode=decimal value="52,5">cm</div>
 <label id=weightRow for=method>Calcular con<select id=method><option value=rate>Kg/ha</option><option value=pms>PMS (g)</option></select></label>
 <div class=field><input id=p aria-label="Kilos por hectárea" inputmode=decimal value="42"><span id=weightUnit>kg/ha</span></div><small id=hint>La dosis en kg/ha queda fija aunque cambies la densidad.</small>
-<label for=a>Superficie del lote</label><div class=field><input id=a inputmode=decimal value="10">ha</div><label for=b>Kg por Big Bag</label><div class=field><input id=b inputmode=decimal value="1000">kg</div><div id=msg role=alert></div></form>
+<div class="pair"><div><label for=a>Superficie del lote</label><div class=field><input id=a inputmode=decimal value="10">ha</div></div><div><label for=b>Kg por Big Bag</label><div class=field><input id=b inputmode=decimal value="1000">kg</div></div></div><div id=msg role=alert></div></form>
 <form id="delivery" onsubmit="return false" autocomplete="off">
 <h2>Datos de despacho</h2>
 <label for="lot">N° de lote</label>
@@ -168,7 +212,10 @@ select{font:inherit;color:inherit;background:#eff2ec;border:1px solid #ccd6ca;pa
 <select id="unit" aria-label="Unidad de retiro"><option value="bags">Big Bags</option><option value="kg">kg</option></select></div>
 <button type="button" id="copyQty">Usar cantidad a despachar</button>
 <small id="actual" aria-live="polite"></small>
-<button type="button" id="printTicket">Imprimir despacho</button>
+<div class="actions">
+<button type="button" id="printTicket">Imprimir</button>
+<button type="button" id="pdfTicket">Descargar PDF</button>
+</div>
 </form>
 <aside aria-live=polite><div class=hero>Total de semillas para el lote<br><b id=t></b> <span>kg</span>
 <svg viewBox="0 0 500 104" preserveAspectRatio="none"><circle cx="414" cy="55" r="34" fill="#e3f696"/><path fill="#629563" d="M0 69Q80 30 180 57T335 58Q410 32 500 42V104H0"/><path fill="#377655" d="M0 50Q150 50 300 104H0M190 104Q320 58 500 54V104"/><path stroke="#abd178" stroke-width="4" fill="none" d="M0 62Q120 60 251 110M0 73Q100 72 179 110M0 86L97 109M266 105Q340 71 500 60M321 106Q390 76 500 69M390 106Q433 87 500 80M457 106L500 94"/><path fill="#194d38" d="M312 62l9-36 9 36m-4 0 7-26 8 25M450 45l8-34 9 34"/></svg></div>
@@ -259,10 +306,29 @@ el('copyQty').onclick=()=>{
  el('quantity').value=fmt(el('unit').value==='bags'?suggestedBags:suggestedKg,3)
  updateDelivery()
 }
-el('printTicket').onclick=()=>{
+function readyToPrint(){
  preparePrint()
- if(document.querySelector('form').reportValidity()&&el('delivery').reportValidity())window.print()
+ for(const form of document.forms){
+  if(!form.reportValidity())return false
+ }
+ return true
 }
+el('printTicket').addEventListener('click',()=>{
+ if(!readyToPrint())return
+ let started=false
+ const onStart=()=>{started=true}
+ window.addEventListener('beforeprint',onStart,{once:true})
+ try{
+  window.print()
+  setTimeout(()=>{
+   window.removeEventListener('beforeprint',onStart)
+   if(!started)el('actual').textContent='Si no se abrió la impresión, usá Descargar PDF.'
+  },1200)
+ }catch{
+  window.removeEventListener('beforeprint',onStart)
+  el('actual').textContent='El navegador bloqueó la impresión. Usá Descargar PDF.'
+ }
+})
 calc()
 function preparePrint(){
  calc()
@@ -270,6 +336,92 @@ function preparePrint(){
  el('stamp').innerHTML='Fecha&nbsp; '+now.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'})+'<br>Hora&nbsp; '+now.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
 }
 window.addEventListener('beforeprint',preparePrint)
+
+// Independent A4 export for browsers without a working print dialog.
+el('pdfTicket').addEventListener('click',()=>{
+ if(!readyToPrint())return
+ const sheet=document.createElement('canvas')
+ sheet.width=2480
+ sheet.height=3508
+ const ctx=sheet.getContext('2d')
+ ctx.scale(sheet.width/595,sheet.height/842)
+ ctx.fillStyle='white'
+ ctx.fillRect(0,0,595,842)
+ ctx.fillStyle='#172921'
+ function line(y,left=40,right=555,width=.55){
+  ctx.fillRect(left,y,right-left,width)
+ }
+ function text(value,x,y,size=11,bold=false,align='left',width=510){
+  ctx.font=(bold?'bold ':'')+size+'px Arial, sans-serif'
+  ctx.textAlign=align
+  ctx.fillText(value,x,y,width)
+ }
+ function row(title,value,y,size=12){
+  text(title,40,y,11)
+  text(value,555,y,size,true,'right',342)
+  line(y+10,40,555,.3)
+ }
+ text('Despacho de semillas',40,60,19,true)
+ Array.from(el('stamp').childNodes).filter(node=>node.nodeType===3).forEach((node,i)=>{
+  text(node.textContent,555,49+14*i,10,false,'right')
+ })
+ line(75,40,555,1.5)
+ row('Total de semillas para el lote',el('t').textContent+' kg',116,21)
+ row('Big Bags a despachar',el('bags').textContent,155,16)
+ text(el('dispatch').textContent,555,184,10,false,'right')
+ document.querySelectorAll('aside > article').forEach((item,i)=>{
+  row(item.firstChild.textContent,item.querySelector('strong').textContent,219+i*39)
+ })
+ line(421,40,555,1.5)
+ text('Registro de retiro',40,454,15,true)
+ document.querySelectorAll('.record').forEach((item,i)=>{
+  row(item.firstChild.textContent,item.querySelector('strong').textContent,485+i*36,11)
+ })
+ text('Observaciones',40,603,11,true)
+ line(605,128)
+ for(const y of [641,677,713])line(y)
+ ;['Tolvero','Despachante'].forEach((name,i)=>{
+  const x=155+285*i
+  line(775,x-115,x+115)
+  text(name,x,791,11,true,'center')
+  text('Firma y aclaración',x,806,10,false,'center')
+ })
+ sheet.toBlob(image=>{
+  if(!image){el('actual').textContent='No se pudo crear el PDF. Usá Imprimir.';return}
+  const pdf=makePdf(image,sheet.width,sheet.height)
+  const url=URL.createObjectURL(pdf)
+  const link=document.createElement('a')
+  link.href=url
+  link.download='Despacho-semillas.pdf'
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  setTimeout(()=>URL.revokeObjectURL(url),60000)
+ },'image/jpeg',.97)
+})
+
+// Embed the full-resolution JPEG in one PDF page. Offsets are byte counts.
+function makePdf(jpeg,width,height){
+ const parts=['%PDF-1.4\n'],offsets=[]
+ let length=parts[0].length
+ function add(...chunks){
+  offsets.push(length)
+  for(const part of [offsets.length+' 0 obj\n',...chunks,'\nendobj\n']){
+   parts.push(part)
+   length+=typeof part==='string'?part.length:part.size
+  }
+ }
+ add('<< /Type /Catalog /Pages 2 0 R >>')
+ add('<< /Type /Pages /Count 1 /Kids [3 0 R] >>')
+ add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.276 841.89] /Resources << /XObject << /Image 4 0 R >> >> /Contents 5 0 R >>')
+ add('<< /Type /XObject /Subtype /Image /Width '+width+' /Height '+height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.size+' >>\nstream\n',jpeg,'\nendstream')
+ const draw='q 595.276 0 0 841.89 0 0 cm /Image Do Q\n'
+ add('<< /Length '+draw.length+' >>\nstream\n'+draw+'endstream')
+ parts.push('xref\n0 6\n0000000000 65535 f \n')
+ for(const offset of offsets)parts.push(String(offset).padStart(10,'0')+' 00000 n \n')
+ parts.push('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+length+'\n%%EOF\n')
+ return new Blob(parts,{type:'application/pdf'})
+}
 </script>
 </body>
 </html>

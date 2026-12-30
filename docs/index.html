@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Calculadora de siembra</title>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=4">
 </head>
 <body>
 <main><header><svg width="43" height="43" viewBox="0 0 44 44" fill="#236142"><path d="M20 39V25Q19 8 41 5Q41 23 24 25V39M20 31Q1 30 2 13Q19 14 20 31"/></svg><h1>Calculadora de siembra</h1><button onclick="document.getElementById('help').showModal()">Cómo se calcula</button><button id="reset">↺ Restablecer</button></header>
@@ -14,7 +14,7 @@
 <label for=s>Distancia entre surcos</label><div class=field><input id=s inputmode=decimal value="52,5">cm</div>
 <label id=weightRow for=method>Calcular con<select id=method><option value=rate>Kg/ha</option><option value=pms>PMS (g)</option></select></label>
 <div class=field><input id=p aria-label="Kilos por hectárea" inputmode=decimal value="42"><span id=weightUnit>kg/ha</span></div><small id=hint>La dosis en kg/ha queda fija aunque cambies la densidad.</small>
-<label for=a>Superficie del lote</label><div class=field><input id=a inputmode=decimal value="10">ha</div><label for=b>Kg por Big Bag</label><div class=field><input id=b inputmode=decimal value="1000">kg</div><div id=msg role=alert></div></form>
+<div class="pair"><div><label for=a>Superficie del lote</label><div class=field><input id=a inputmode=decimal value="10">ha</div></div><div><label for=b>Kg por Big Bag</label><div class=field><input id=b inputmode=decimal value="1000">kg</div></div></div><div id=msg role=alert></div></form>
 <form id="delivery" onsubmit="return false" autocomplete="off">
 <h2>Datos de despacho</h2>
 <label for="lot">N° de lote</label>
@@ -26,7 +26,10 @@
 <select id="unit" aria-label="Unidad de retiro"><option value="bags">Big Bags</option><option value="kg">kg</option></select></div>
 <button type="button" id="copyQty">Usar cantidad a despachar</button>
 <small id="actual" aria-live="polite"></small>
-<button type="button" id="printTicket">Imprimir despacho</button>
+<div class="actions">
+<button type="button" id="printTicket">Imprimir</button>
+<button type="button" id="pdfTicket">Descargar PDF</button>
+</div>
 </form>
 <aside aria-live=polite><div class=hero>Total de semillas para el lote<br><b id=t></b> <span>kg</span>
 <svg viewBox="0 0 500 104" preserveAspectRatio="none"><circle cx="414" cy="55" r="34" fill="#e3f696"/><path fill="#629563" d="M0 69Q80 30 180 57T335 58Q410 32 500 42V104H0"/><path fill="#377655" d="M0 50Q150 50 300 104H0M190 104Q320 58 500 54V104"/><path stroke="#abd178" stroke-width="4" fill="none" d="M0 62Q120 60 251 110M0 73Q100 72 179 110M0 86L97 109M266 105Q340 71 500 60M321 106Q390 76 500 69M390 106Q433 87 500 80M457 106L500 94"/><path fill="#194d38" d="M312 62l9-36 9 36m-4 0 7-26 8 25M450 45l8-34 9 34"/></svg></div>
@@ -42,6 +45,6 @@
 <div class=signatures><div><b>Tolvero</b>Firma y aclaración</div><div><b>Despachante</b>Firma y aclaración</div></div>
 </div>
 <dialog id="help"><h2>Cómo se calcula</h2>Metros de surco por ha = 1.000.000 ÷ distancia entre surcos en cm.<br>Sem/ha = sem/m × metros de surco por ha.<br>Sem/m = sem/ha ÷ metros de surco por ha.<br>Con Kg/ha se usa la dosis ingresada directamente.<br>Con PMS se calcula la dosis en kg/ha = sem/ha × PMS en gramos ÷ 1.000.000.<br>Kg totales = kg/ha × superficie en ha.<br>Big Bags a despachar = kg totales ÷ kg por Big Bag, redondeando hacia arriba. Se consideran bolsas completas y se usa el peso sin redondear para calcular la cantidad. El total no incluye margen por pérdidas.<button type="button" onclick="this.closest('dialog').close()">Cerrar</button></dialog></main>
-<script src="./app.js"></script>
+<script src="./app.js?v=4"></script>
 </body>
 </html>
