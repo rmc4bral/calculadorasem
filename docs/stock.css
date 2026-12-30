@@ -86,3 +86,30 @@ dialog{width:min(850px,95vw);padding:0;max-height:92dvh}
 }
 #moves a{color:var(--accent);white-space:nowrap;text-underline-offset:3px}
 #moves td:nth-child(5){min-width:125px}
+@media(min-width:1100px){
+ .top{grid-template-columns:minmax(325px,1.03fr) minmax(270px,.82fr) minmax(410px,1.45fr)}
+}
+@media(min-width:760px) and (max-width:1099px){
+ .top{grid-template-columns:1fr 1fr}
+ .top section{grid-column:1/-1}
+}
+.top form{display:flex;flex-direction:column}
+.top form .primary{margin-top:auto}
+#entry .pair{margin-bottom:14px}
+.available,.convertInput,#projection{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.available{margin:7px 0 0;font-size:12px;color:var(--sub);flex-wrap:wrap}
+#availableRaw{color:var(--accent);font-size:15px}
+.convertInput{margin-top:5px}
+.convertInput button{white-space:nowrap;height:36px}
+#projection{margin:12px 0;padding:9px 0;border-block:1px solid var(--line);color:var(--sub);font-size:12px}
+#projection span{min-width:0;overflow-wrap:anywhere}
+#projection b{display:block;color:var(--ink);margin-top:3px;font-size:14px}
+#projection span:last-child{text-align:right}
+#conversionStatus:not(:empty){margin-top:6px;font-size:12px}
+.conversion{color:#245ca2;font-weight:600}
+@media(min-width:1100px) and (max-width:1320px){
+ .top .pair{gap:6px}
+ .treatment{font-size:12px}
+ #chart{column-gap:12px}
+ .bar{grid-template-columns:45px 1fr auto;font-size:11px;gap:4px}
+}

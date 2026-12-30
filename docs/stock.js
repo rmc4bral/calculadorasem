@@ -53,7 +53,7 @@ function table(id,records,empty){
   const tr=body.insertRow()
   row.forEach(value=>tr.insertCell().textContent=value)
   if(id!=='moves')continue
-  tr.cells[1].className=row[1]==='Ingreso'?'income':'out'
+  tr.cells[1].className=row[1]==='Conversión'?'conversion':row[1]==='Ingreso'?'income':'out'
   if(row[1]==='Despacho'){
    tr.lastChild.className='out'
    const ticket=filtered[tr.sectionRowIndex].order
@@ -72,18 +72,26 @@ const localDay=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String
 function matchesTreatment(r,value){
  return !value||r.treated===(value==='yes')
 }
+const movement=r=>r.transfer?'Conversión':r.g>0?'Ingreso':'Despacho'
+const description=r=>r.transfer?r.grain+' · '+r.name+' · Cruda → Inoculada':label(r)
 function filter(){
  const from=get('from').value,to=get('to').value,type=get('type').value,variety=get('filter').value,treatment=get('moveTreatment').value
  const invalid=from&&to&&from>to
  filtered=rows.filter(r=>{
   const day=localDay(new Date(r.at))
-  return matchesTreatment(r,treatment)&&(!from||day>=from)&&(!to||day<=to)&&(!type||(type==='Ingresos')===(r.g>0))&&(!variety||key(r)===variety)
+  const match=row=>matchesTreatment(row,treatment)&&(!variety||key(row)===variety)
+  const included=match(r)||(r.transfer&&match({...r,treated:false}))
+  const category=r.transfer?'Conversiones':r.g>0?'Ingresos':'Despachos'
+  return included&&(!from||day>=from)&&(!to||day<=to)&&(!type||type===category)
  })
- const incoming=filtered.reduce((s,r)=>s+Math.max(0,r.g),0)
+ const incoming=filtered.reduce((s,r)=>s+(r.transfer?0:Math.max(0,r.g)),0)
+ const converted=filtered.reduce((s,r)=>s+(r.transfer?r.g:0),0)
+ const side=treatment||(variety&&items.has(variety)?(items.get(variety).treated?'yes':'no'):'')
+ const delta=side==='yes'?converted:side==='no'?-converted:0
  const outgoing=filtered.reduce((s,r)=>s-Math.min(0,r.g),0)
- get('summary').replaceChildren(...[filtered.length+' movimientos','Ingresos '+kg(incoming),'Despachos '+kg(outgoing),'Variación '+kg(incoming-outgoing)].map(s=>make('b',s)))
+ get('summary').replaceChildren(...[filtered.length+' movimientos','Ingresos '+kg(incoming),'Despachos '+kg(outgoing),...(converted?['Convertidos '+kg(converted)]:[]),'Variación '+kg(incoming-outgoing+delta)].map(s=>make('b',s)))
  get('csv').disabled=!filtered.length
- table('moves',filtered.map(r=>[new Date(r.at).toLocaleString('es-AR',{hourCycle:'h23'}),r.g>0?'Ingreso':'Despacho',r.order?Inventory.number(r.order.root)+' / '+Inventory.number(r.order.no):'—',label(r),r.farm||'—',r.lot||'—',r.contractor||'—',r.operator||'—',r.sender||'—',kg(r.g)]),invalid?'La fecha inicial debe ser anterior o igual a la final.':'Sin movimientos para mostrar.')
+ table('moves',filtered.map(r=>[new Date(r.at).toLocaleString('es-AR',{hourCycle:'h23'}),movement(r),r.order?Inventory.number(r.order.root)+' / '+Inventory.number(r.order.no):'—',description(r),r.farm||'—',r.lot||'—',r.contractor||'—',r.operator||'—',r.sender||'—',kg(r.g)]),invalid?'La fecha inicial debe ser anterior o igual a la final.':'Sin movimientos para mostrar.')
  drawSelection()
 }
 const filters=['from','to','type','filter','moveTreatment']
@@ -109,8 +117,10 @@ function renderStock(){
 get('stockTreatment').onchange=renderStock
 async function refresh(){
  try{
-  rows=(await Inventory.all()).sort((a,b)=>b.at.localeCompare(a.at))
-  items=balances(rows)
+  const all=await Inventory.all()
+  items=balances(all)
+  rows=all.filter(r=>!r.transfer||r.treated).sort((a,b)=>b.at.localeCompare(a.at))
+  refreshConversion()
   const list=sortedStock()
   const chosen=get('filter').value
   get('filter').replaceChildren(new Option('Todas',''),...list.map(r=>new Option(label(r),key(r))))
@@ -147,7 +157,7 @@ get('file').onchange=async e=>{
 }
 get('csv').onclick=()=>{
  const escape=x=>'"'+String(x??'').replace(/^[\s]*[=+@-]/,"'$&").replaceAll('"','""')+'"'
- const data=filtered.map(r=>[new Date(r.at).toLocaleString('es-AR',{hourCycle:'h23'}),r.g>0?'Ingreso':'Despacho',r.order?.root,r.order?.no,r.grain,r.name,r.treated?'Sí':'No',r.farm,r.lot,r.contractor,r.operator,r.sender,String(Math.abs(r.g)/1000).replace('.',',')])
+ const data=filtered.map(r=>[new Date(r.at).toLocaleString('es-AR',{hourCycle:'h23'}),movement(r),r.order?.root,r.order?.no,r.grain,r.name,r.transfer?'Cruda → Inoculada':r.treated?'Sí':'No',r.farm,r.lot,r.contractor,r.operator,r.sender,String(Math.abs(r.g)/1000).replace('.',',')])
  download('Movimientos.csv','text/csv;charset=utf-8','\uFEFFFecha;Movimiento;Orden;Hoja;Grano;Variedad;Inoculada;Campo;Lote;Contratista;Tolvero;Despachante;Kg\r\n'+data.map(row=>row.map(escape).join(';')).join('\r\n'))
 }
 
@@ -194,7 +204,7 @@ get('deselect').onclick=()=>selectAll(false)
 function editor(r,index){
  const box=make('div')
  box.className='change'
- const title=(r.g>0?'Ingreso':'Despacho')+' · '+label(r)+' · '+kg(Math.abs(r.g))
+ const title=movement(r)+' · '+description(r)+' · '+kg(Math.abs(r.g))
  box.append(make('h3',(index+1)+'. '+title))
  if(deleting){
   box.append(make('span',[new Date(r.at).toLocaleString('es-AR',{hourCycle:'h23'}),r.farm,r.lot,r.contractor].filter(Boolean).join(' · ')))
@@ -222,12 +232,17 @@ function editor(r,index){
   group.append(caption)
   return control
  }
- const kind=field('kind','Movimiento',r.g>0?'Ingreso':'Despacho',['Ingreso','Despacho'])
+ const kind=field('kind','Movimiento',movement(r),r.transfer?['Conversión']:['Ingreso','Despacho'])
  const date=new Date(r.at)
  field('at','Fecha y hora',localDay(date)+'T'+date.toTimeString().slice(0,8))
  field('weight','Kg',String(Math.abs(r.g)/1000).replace('.',','))
  field('grain','Grano',r.grain,grains)
  field('name','Variedad o marca',r.name,null,45).parentElement.className='wide'
+ if(r.transfer){
+  fields.append(make('span','Cruda → Inoculada'))
+  destination.hidden=true
+  return box
+ }
  fields.append(treatmentChoice(r.treated))
  for(const [key,title,max] of [['farm','Campo',55],['lot','N° de lote',35],['contractor','Contratista',55],['operator','Tolvero',42],['sender','Despachante',42]]){
   const input=field(key,title,r[key],null,max,destination)
@@ -246,7 +261,7 @@ function review(remove){
  deleting=remove
  const count=before.length===1?'1 movimiento':before.length+' movimientos'
  get('heading').textContent=(remove?'Borrar ':'Editar ')+count
- get('explanation').textContent=remove?'Revisá la lista antes de confirmar. Al borrar ingresos se restan los kg y al borrar despachos se devuelven al stock.':'Corregí los datos de cada fila. Ingresá los kg totales con coma decimal. El stock se recalculará al guardar todos los cambios.'
+ get('explanation').textContent=remove?'Revisá la lista antes de confirmar. Al borrar ingresos se restan los kg y al borrar despachos se devuelven al stock. Borrar una conversión devuelve los kg al stock crudo.':'Corregí los datos de cada fila. Ingresá los kg totales con coma decimal. El stock se recalculará al guardar todos los cambios.'
  get('changes').replaceChildren(...before.map(editor))
  get('problem').textContent=''
  get('apply').textContent=remove?'Confirmar borrado':'Guardar cambios'
@@ -268,7 +283,7 @@ function corrected(old,i){
  const original=new Date(old.at)
  const unchanged=localDay(original)+'T'+original.toTimeString().slice(0,8)
  const r={...old,at:(at.length===16?at+':00':at)===unchanged?old.at:time.toISOString(),
-  name:clean(val('name')),grain:val('grain'),treated:isTreated(box),g:val('kind')==='Ingreso'?g:-g}
+  name:clean(val('name')),grain:val('grain'),treated:old.transfer?true:isTreated(box),g:val('kind')==='Despacho'?-g:g}
  if(r.g>0)delete r.order
  if(old.g!==r.g){delete r.bags;delete r.gramsPerBag}
  for(const k of ['farm','lot','contractor','operator','sender']){
@@ -309,5 +324,60 @@ get('undo').onclick=async()=>{
   await refresh()
  }catch(err){status(err.message,true)}
  finally{get('undo').disabled=false}
+}
+
+const source=get('raw'),amount=get('convertKg'),convert=get('convert')
+let busy=false
+function conversionStatus(text,error=false){
+ get('conversionStatus').textContent=text
+ get('conversionStatus').classList.toggle('error',error)
+}
+function refreshConversion(){
+ const current=source.value
+ const available=sortedStock().filter(r=>!r.treated&&r.g>0)
+ source.replaceChildren(new Option(available.length?'Seleccioná la variedad':'Sin stock crudo',''),
+  ...available.map(r=>new Option(r.grain+' · '+r.name,key(r))))
+ if(available.some(r=>key(r)===current))source.value=current
+ else if(!current&&available.length===1)source.selectedIndex=1
+ if(current!==source.value)amount.value=''
+ source.disabled=!available.length||busy
+ preview()
+}
+function preview(){
+ const raw=items.get(source.value)
+ const g=grams(amount.value)
+ const invalid=amount.value.trim()&&(!g||g>raw?.g)
+ const extra=invalid?0:g
+ const treated=raw?items.get(key({...raw,treated:true}))?.g||0:0
+ amount.disabled=get('useAll').disabled=!raw||busy
+ get('availableRaw').textContent=raw?kg(raw.g):source.disabled?'0 kg':'—'
+ get('leftRaw').textContent=raw?kg(raw.g-extra):'—'
+ get('newTreated').textContent=raw?kg(treated+extra):'—'
+ convert.disabled=busy||!raw||!g||g>raw.g
+ amount.setCustomValidity(invalid?(g?'La cantidad supera el stock crudo.':'Ingresá kg positivos con coma decimal.'):'')
+ if(invalid)conversionStatus(amount.validationMessage,true)
+ else if(get('conversionStatus').classList.contains('error'))conversionStatus('')
+}
+source.onchange=()=>{amount.value='';conversionStatus('');preview()}
+amount.oninput=()=>{conversionStatus('');preview()}
+get('useAll').onclick=()=>{
+ amount.value=String(items.get(source.value).g/1000).replace('.',',')
+ amount.oninput()
+}
+get('conversion').onsubmit=async e=>{
+ e.preventDefault()
+ if(convert.disabled||busy)return
+ const r=items.get(source.value),g=grams(amount.value)
+ if(!r||!g||g>r.g)return
+ if(!confirm('¿Convertir '+kg(g)+' de '+r.grain+' · '+r.name+' de cruda a inoculada?'))return
+ busy=true
+ source.disabled=true
+ preview()
+ try{
+  await Inventory.convert(r,g)
+  amount.value=''
+  conversionStatus('Conversión registrada · '+r.name+' · '+kg(g))
+ }catch(error){conversionStatus(error.message,true)}
+ finally{busy=false;await refresh()}
 }
 Inventory.watch(refresh)

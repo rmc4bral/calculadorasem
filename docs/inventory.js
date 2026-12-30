@@ -39,7 +39,7 @@ const Inventory=(()=>{
   if(!r||typeof r.id!=='string'||!r.id||typeof r.at!=='string'||new Date(r.at).toISOString()!==r.at||
      !grains.includes(r.grain)||typeof r.name!=='string'||!clean(r.name)||r.name.length>45||
      typeof r.treated!=='boolean'||!Number.isSafeInteger(r.g)||!r.g||
-     (r.g<0&&['farm','lot','contractor'].some(k=>typeof r[k]!=='string'||!r[k].trim())))
+     (r.g<0&&!r.transfer&&['farm','lot','contractor'].some(k=>typeof r[k]!=='string'||!r[k].trim())))
     throw Error('Movimiento inválido. Revisá los datos.')
  }
  // Una orden agrupa retiros. Cada hoja conserva su propio número.
@@ -63,6 +63,26 @@ const Inventory=(()=>{
   }
   for(const group of groups.values())group.moves.sort((a,b)=>a.order.no-b.order.no)
   return groups
+ }
+ // Una conversión tiene dos asientos inseparables y un solo ID de operación.
+ function pair(r){
+  if(!r.transfer)return [r]
+  return [r,{...r,id:r.transfer+'-raw',treated:false,g:-r.g}]
+ }
+ function checkTransfers(seen){
+  for(const r of seen.values()){
+   if(!r.transfer)continue
+   const credit=seen.get(r.transfer),debit=seen.get(r.transfer+'-raw')
+   if(!credit||!debit||credit.transfer!==r.transfer||debit.transfer!==r.transfer||
+      (r!==credit&&r!==debit)||credit.order||debit.order||
+      !credit.treated||debit.treated||credit.g<=0||credit.g!==-debit.g||
+      credit.name!==debit.name||credit.grain!==debit.grain||credit.at!==debit.at)
+    throw Error('La conversión está incompleta o sus cantidades no coinciden.')
+  }
+ }
+ function convert({grain,name},g){
+  const id=crypto.randomUUID()
+  return transact(pair({id,transfer:id,at:new Date().toISOString(),grain,name,treated:true,g}))
  }
  async function transact(incoming,originals=[],issue=false){
   const connection=await db
@@ -105,6 +125,7 @@ const Inventory=(()=>{
       seen.set(r.id,r)
       additions.push(r)
      }
+     checkTransfers(seen)
      orders(seen.values())
      const totals=balances(seen.values())
      for(const item of totals.values())if(item.g<0)throw Error('Stock insuficiente para '+label(item)+'.')
@@ -121,5 +142,5 @@ const Inventory=(()=>{
  }
  const save=r=>transact([{...r,id:crypto.randomUUID(),at:new Date().toISOString()}])
  const issue=move=>transact([{...move,id:crypto.randomUUID(),at:new Date().toISOString()}],[],true)
- return {issue,orders,number,grains,clean,key,label,kg,grams,watch,balances,save,all:()=>transact(),merge:transact,revise:(before,after)=>transact(after,before)}
+ return {convert,issue,orders,number,grains,clean,key,label,kg,grams,watch,balances,save,all:()=>transact(),merge:transact,revise:(before,after)=>transact(after.flatMap(pair),before.flatMap(pair))}
 })()
