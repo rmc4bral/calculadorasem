@@ -105,14 +105,35 @@ function renderStock(){
   const list=sortedStock().filter(r=>matchesTreatment(r,get('stockTreatment').value))
   get('total').textContent=kg(list.reduce((s,r)=>s+r.g,0))
   table('list',list.map(r=>[r.grain,r.name,stateLabel(r),kg(r.g)]),items.size?'No hay variedades con esa condición.':'Registrá el primer ingreso para empezar.')
-  const sums=grains.map(grain=>list.reduce((s,r)=>s+(r.grain===grain?r.g:0),0))
+  const states=[
+   {treated:false,title:'Cruda',style:'raw'},
+   {treated:true,title:'Inoculada',style:'treated'}
+  ].filter(state=>matchesTreatment(state,get('stockTreatment').value))
+  get('legend').replaceChildren(...states.map(state=>{
+   const marker=make('span',state.title)
+   marker.className=state.style
+   return marker
+  }))
+  const sums=grains.map(grain=>states.map(({treated})=>
+   list.reduce((sum,r)=>sum+(r.grain===grain&&r.treated===treated?r.g:0),0)))
+  const maximum=Math.max(1,...sums.flat())
+  const digits=Math.max(...sums.flat().map(g=>kg(g).length))
+  get('chart').style.setProperty('--amount-width',digits+'ch')
   get('chart').replaceChildren(...grains.map((grain,i)=>{
-   const bar=make('div'),track=make('i'),fill=make('b')
-   bar.className='bar'
-   fill.style.width=(100*sums[i]/Math.max(1,...sums))+'%'
-   track.append(fill)
-   bar.append(make('span',grain),track,make('strong',kg(sums[i])))
-   return bar
+   const group=make('div')
+   group.className='grain'
+   group.append(make('span',grain))
+   states.forEach(({style,title},j)=>{
+    const amount=sums[i][j]
+    const track=make('i'),fill=make('b'),value=make('strong',kg(amount))
+    track.className=style
+    track.title=value.title=grain+' · '+title+' · '+kg(amount)
+    value.prepend(Object.assign(make('span',title+' '),{className:'stateName'}))
+    fill.style.width=(100*amount/maximum)+'%'
+    track.append(fill)
+    group.append(track,value)
+   })
+   return group
   }))
 }
 get('stockTreatment').onchange=renderStock
