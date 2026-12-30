@@ -263,3 +263,51 @@ select{font:inherit;color:inherit;background:#eff2ec;border:1px solid #ccd6ca;pa
  header>svg{width:30px}
  header button{width:34px}
 }
+@media screen{
+ #stockLink{display:grid;place-items:center;flex:none;width:clamp(36px,2.5vw,48px);aspect-ratio:1;border-radius:50%;background:white;color:inherit;border:1px solid #ccd6ca}
+ #stockLink:hover{background:#e5f2d8}
+ #stockLink svg{width:55%;height:auto}
+ #variety{width:100%;max-width:100%;font-weight:600;background:#fafbf8;padding:9px}
+ #delivery #register{background:#215841;color:white;border-radius:8px;margin-top:12px;padding:10px;font-size:15px}
+ #register:hover{filter:brightness(.88)}
+ #delivery #printTicket{background:white;color:#215841;border:1px solid #215841}
+ #feedback:empty{display:none}
+ #feedback{text-align:center;color:#215841;margin-top:4px}
+ #feedback.warning{color:#a13914}
+ #available{font-size:.85em}
+ #delivery .actions{padding-top:8px}
+}
+@media screen and (min-width:760px){
+ #delivery>label[for=variety],#delivery #register{margin-top:auto}
+ #delivery .location,#delivery .people{padding-bottom:8px}
+ #delivery label,#delivery>label{margin-bottom:4px}
+ #delivery .pickup{margin-bottom:7px}
+ #delivery input,#delivery #variety{padding-block:clamp(6px,.88vh,10px)}
+ #delivery #copyQty,#delivery #register,#delivery .actions button{padding-block:clamp(7px,1vh,11px)}
+ #delivery #actual{font-size:clamp(11px,.84vw,14px)}
+ #delivery .pair,#delivery>label[for=quantity]{padding-top:clamp(6px,1vh,11px)}
+}
+@media screen and (min-width:760px) and (max-height:690px){
+ #delivery{padding-block:9px}
+ #delivery h2{margin-bottom:5px}
+ #delivery label,#delivery>label{margin-bottom:2px;font-size:13px}
+ #delivery .pair,#delivery>label[for=quantity]{padding-top:4px}
+ #delivery input,#delivery .pair input,#delivery #variety{padding-block:4px;font-size:14px}
+ #delivery #actual{display:none}
+ #delivery .location,#delivery .people{padding-bottom:4px}
+ #delivery #copyQty,#delivery #register,#delivery .actions button{padding-block:5px;font-size:13px}
+ #delivery .actions{padding-top:4px}
+ #delivery .pickup{margin-bottom:4px}
+ #delivery #feedback{font-size:12px}
+}
+@media screen and (max-width:759px){
+ #stockLink{width:34px}
+ #delivery #register{margin-bottom:5px}
+ header{gap:4px}
+ header h1{line-height:1.1}
+}
+@media print{
+ .record{height:8.8mm}
+ .record strong{font-size:10pt}
+ .manual .write{height:11.5mm}
+}

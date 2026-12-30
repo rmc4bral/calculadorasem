@@ -1,4 +1,5 @@
 const el=id=>document.getElementById(id),buttons=document.querySelectorAll('#density button'),fmt=(v,d=2)=>v>0&&isFinite(v)?v.toLocaleString('es-AR',{maximumFractionDigits:d}):'—'
+let products=new Map()
 let method='rate'
 let mode=0,exact=null,H,M
 function read(id){
@@ -65,17 +66,21 @@ function updateDelivery(){
  const ok=/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,3})?$/.test(raw)&&count>0&&(!byBag||Number.isInteger(count))
  const label=byBag?(count===1?'Big Bag':'Big Bags'):'kg'
  const actual=ok?fmt(count,3)+' '+label:'Sin registrar'
- el('copyQty').disabled=!suggestedBags
+ el('copyQty').disabled=el('quantity').disabled||!suggestedBags
  el('copyQty').textContent=suggestedBags?'Usar '+fmt(byBag?suggestedBags:suggestedKg,3)+' '+(byBag?(suggestedBags===1?'Big Bag':'Big Bags'):'kg')+' del despacho':'Usar cantidad a despachar'
  input.setCustomValidity(raw&&!ok?(byBag?'Ingresá una cantidad entera positiva.':'Ingresá kg positivos con coma decimal.'):'')
- el('actual').textContent=input.validationMessage||(!raw?'Cargá el retiro real o usá el despacho calculado.':'Retiro registrado para imprimir en la hoja A4.')
+ el('actual').textContent=input.disabled?'Para cargar otro retiro, elegí Nuevo despacho.':input.validationMessage||(!raw?'Cargá el retiro real o usá el despacho calculado.':'El stock cambia solo al registrar el despacho.')
  el('printFarm').textContent=el('farm').value.trim()||'Sin registrar'
  for(const id of ['operator','sender']){
   el(id+'Name').textContent=el(id).value.trim()||'Firma y aclaración'
  }
  el('printLot').textContent=el('lot').value.trim()||'Sin registrar'
  el('printContractor').textContent=el('contractor').value.trim()||'Sin registrar'
- el('printQuantity').textContent=actual
+ const stock=products.get(el('variety').value)
+ el('printVariety').textContent=stock?Inventory.label(stock):'Sin seleccionar'
+ el('available').textContent=stock?Inventory.kg(stock.g)+' disponibles':''
+ const grams=byBag?count*Inventory.grams(el('b').value):Inventory.grams(raw)
+ el('printQuantity').textContent=actual+(byBag&&ok&&grams?' · '+Inventory.kg(grams):'')
 }
 el('delivery').oninput=updateDelivery
 el('unit').onchange=()=>{el('quantity').value='';updateDelivery()}
@@ -152,7 +157,7 @@ el('pdfTicket').addEventListener('click',()=>{
  line(421,40,555,1.5)
  text('Registro de retiro',40,454,15,true)
  document.querySelectorAll('.record').forEach((item,i)=>{
-  row(item.firstChild.textContent,item.querySelector('strong').textContent,478+i*30,11)
+  row(item.firstChild.textContent,item.querySelector('strong').textContent,476+i*25,11)
  })
  text('Observaciones',40,603,11,true)
  line(605,128)
@@ -199,3 +204,75 @@ function makePdf(jpeg,width,height){
  parts.push('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+length+'\n%%EOF\n')
  return new Blob(parts,{type:'application/pdf'})
 }
+
+const variety=el('variety'),register=el('register')
+let recording=false,recorded=false
+function feedback(message,error=false){
+ el('feedback').textContent=message
+ el('feedback').classList.toggle('warning',error)
+}
+async function loadStock(){
+ try{
+  products=Inventory.balances(await Inventory.all())
+  const current=variety.value
+  const prompt=products.size?'Seleccioná una variedad':'Abrí Stock para dar de alta'
+  const list=[...products].sort((a,b)=>Inventory.label(a[1]).localeCompare(Inventory.label(b[1]),'es'))
+  variety.replaceChildren(new Option(prompt,''),...list.map(([id,r])=>new Option(Inventory.label(r),id)))
+  if(products.has(current))variety.value=current
+  updateDelivery()
+ }catch(e){feedback('No se pudo abrir el stock local. '+e.message,true)}
+}
+function lockTicket(locked){
+ document.querySelectorAll('#sowing input,#sowing button,#delivery input,#delivery select,#copyQty').forEach(control=>control.disabled=locked)
+}
+function newDispatch(){
+ lockTicket(false)
+ recorded=false
+ register.textContent='Registrar despacho'
+ feedback('')
+}
+el('delivery').addEventListener('reset',newDispatch)
+el('delivery').addEventListener('input',()=>{if(!recorded)feedback('')})
+register.onclick=async()=>{
+ if(recording)return
+ if(recorded){
+  el('delivery').reset()
+  updateDelivery()
+  el('farm').focus()
+  return
+ }
+ const item=products.get(variety.value)
+ const info={}
+ for(const id of ['farm','lot','contractor','operator','sender']){
+  info[id]=el(id).value.trim()
+  if(!info[id]&&['farm','lot','contractor'].includes(id)){
+   feedback('Completá campo, lote y contratista para descontar stock.',true)
+   el(id).focus()
+   return
+  }
+ }
+ if(!item){feedback('Seleccioná una variedad del stock.',true);variety.focus();return}
+ updateDelivery()
+ const q=el('quantity')
+ if(!q.value.trim()||!q.checkValidity()){feedback('Revisá la cantidad retirada.',true);q.focus();return}
+ const byBag=el('unit').value==='bags'
+ const gramsPerBag=Inventory.grams(el('b').value)
+ const g=byBag?Inventory.grams(q.value)/1000*gramsPerBag:Inventory.grams(q.value)
+ if(!Number.isSafeInteger(g)||g<=0){feedback('Revisá los kg por Big Bag. Usá coma para los decimales.',true);return}
+ if(g>item.g){feedback('Stock insuficiente. Disponible: '+Inventory.kg(item.g),true);return}
+ const move={...info,grain:item.grain,name:item.name,treated:item.treated,g:-g}
+ if(byBag){move.bags=g/gramsPerBag;move.gramsPerBag=gramsPerBag}
+ if(!confirm('¿Descontar '+Inventory.kg(g)+' de '+Inventory.label(item)+'?\n'+info.farm+' · Lote '+info.lot+' · '+info.contractor))return
+ recording=true
+ register.disabled=true
+ try{
+  await Inventory.save(move)
+  recorded=true
+  lockTicket(true)
+  register.textContent='Nuevo despacho'
+  feedback('Despacho registrado · '+Inventory.kg(g)+' descontados.')
+  await loadStock()
+ }catch(e){feedback(e.message,true)}
+ finally{recording=false;register.disabled=false}
+}
+Inventory.watch(loadStock)

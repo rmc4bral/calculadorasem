@@ -1,0 +1,27 @@
+<!doctype html><html lang="es-AR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock de semillas</title><link rel="stylesheet" href="stock.css?v=1"></head>
+<body><main>
+<header><div><small>CALCULADORA DE SIEMBRA</small><h1>Stock de semillas</h1></div>
+<div class="tools"><button id="backup">Guardar respaldo</button><button id="restore">Restaurar</button><input hidden type="file" id="file" accept=".json,application/json"></div></header>
+<p class="note">Los datos se guardan en este navegador. Guardá un respaldo antes de borrar los datos del sitio o cambiar de equipo.</p>
+<div class="top">
+<form id="entry"><h2>Ingreso de semillas</h2>
+<label>Tipo de grano<select id="grain" required><option value="">Seleccioná un grano</option></select></label>
+<label>Variedad o marca<input id="name" required maxlength="45" list="names" autocomplete="off" placeholder="Ej. 60i62"></label>
+<datalist id="names"></datalist>
+<div class="pair"><label>Kilogramos<input id="weight" inputmode="decimal" placeholder="Ej. 1.500,5" required></label>
+<label class="check"><input id="treated" type="checkbox">Inoculada <span id="yes">No</span></label></div>
+<button class="primary" id="add">Registrar ingreso</button>
+<output id="notice" role="status"></output></form>
+<section><div class="title"><h2>Stock actual</h2><strong id="total">—</strong></div>
+<div id="chart" aria-label="Stock en kilogramos por tipo de grano"></div>
+<div class="scroll holdings"><table><thead><tr><th>Grano</th><th>Variedad</th><th>Inoculada</th><th>Stock</th></tr></thead><tbody id="list"></tbody></table></div>
+</section></div>
+<section class="history"><div class="title"><h2>Movimientos</h2><button id="csv">Exportar CSV</button></div>
+<div class="filters"><label>Desde<input type="date" id="from"></label><label>Hasta<input type="date" id="to"></label>
+<label>Movimiento<select id="type"><option value="">Todos</option><option>Ingresos</option><option>Despachos</option></select></label>
+<label>Variedad<select id="filter"><option value="">Todas</option></select></label><button id="clear">Limpiar</button></div>
+<div id="summary" role="status"></div>
+<div class="scroll"><table><thead><tr><th>Fecha y hora</th><th>Movimiento</th><th>Variedad</th><th>Campo</th><th>Lote</th><th>Contratista</th><th>Tolvero</th><th>Despachante</th><th>Cantidad</th></tr></thead><tbody id="moves"></tbody></table></div>
+</section></main><script src="inventory.js?v=1"></script><script src="stock.js?v=1"></script></body></html>
