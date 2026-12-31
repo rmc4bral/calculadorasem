@@ -144,6 +144,10 @@ const Account=(()=>{
  dialog.innerHTML=`<form id="authForm">
  <div class="authTitle"><h2 id="authTitle">Ingresar</h2><button type="button" id="closeAuth" aria-label="Cerrar">×</button></div>
  <p id="authNote">Acceso al stock y los despachos de este navegador.</p>
+ <div id="fullName" class="pair" hidden>
+  <label>Nombre<input id="firstName" autocomplete="given-name" maxlength="80" disabled></label>
+  <label>Apellido<input id="lastName" autocomplete="family-name" maxlength="80" disabled></label>
+ </div>
  <label>Usuario<input id="username" autocomplete="username" required maxlength="40" pattern="[A-Za-z0-9._\\-]{3,40}" title="Usá de 3 a 40 letras, números, puntos, guiones o guiones bajos"></label>
  <label id="emailLabel" hidden>Correo electrónico<input type="email" id="email" autocomplete="email" maxlength="254" disabled></label>
  <label>Contraseña<input id="password" type="password" autocomplete="current-password" required></label>
@@ -223,6 +227,12 @@ const Account=(()=>{
   by('humanAnswer').required=register
   if(register)renew()
   by('email').value=''
+  by('fullName').hidden=!register
+  for(const id of ['firstName','lastName']){
+   by(id).disabled=!register
+   by(id).required=register
+   by(id).value=''
+  }
   by('emailLabel').hidden=by('email').disabled=!register
   by('email').required=register
   by('acceptLabel').hidden=by('acceptTerms').disabled=mode==='login'
@@ -270,6 +280,9 @@ const Account=(()=>{
     if(!by('acceptTerms').checked)throw Error('Aceptá los términos para continuar.')
     const registration={termsVersion:'2026-12-31',acceptedAt:new Date().toISOString()}
     if(action==='register'){
+     registration.firstName=by('firstName').value.trim()
+     registration.lastName=by('lastName').value.trim()
+     if(!registration.firstName||!registration.lastName)throw Error('Completá tu nombre y apellido.')
      const email=by('email').value.trim().toLowerCase()
      if(!by('email').validity.valid||!/^\S+@[^@\s]+\.[^@\s]+$/.test(email))throw Error('Ingresá un correo electrónico válido.')
      validateHuman()
