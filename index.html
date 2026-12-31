@@ -12,7 +12,7 @@ if(location.hostname==='semia.acopia.app'){
 </script>
 <title>Semia · Gestión de Semillas</title>
   <link rel="stylesheet" href="https://use.typekit.net/fbd8vqr.css">
-  <link rel="icon" type="image/svg+xml" sizes="any" href="./docs/favicon.svg">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="./docs/favicon.svg?v=2">
   <style>@media screen{
  :root{--ink:#192427;--sub:#526267;--line:#203c471f;--edge:#2b434e31;--accent:#146450;--glass:rgba(255,255,255,.69);--pane:blur(22px) saturate(130%);--shadow:0 2px 5px #243b4c06, inset 0 1px 0 #ffffffc9}
  *{box-sizing:border-box}
@@ -329,10 +329,10 @@ if(location.hostname==='semia.acopia.app'){
 <body>
 <main><header>
 <h1 aria-label="semia · Gestión de Semillas">
-<svg class="brand" viewBox="0 0 134.72 44" aria-hidden="true">
- <svg x="2" y="8" width="16.21" height="36" viewBox="451 269 298 662"><path fill-rule="evenodd" d="M451 418a149 149 0 0 1 298 0v364a149 149 0 0 1-298 0ZM513 415c0-55 31-89 82-89 64 0 92 50 92 119v188L574 524c-34-34-61-79-61-109Zm174 370c0 55-31 89-82 89-64 0-92-50-92-119V567l113 109c34 34 61 79 61 109Z"/></svg>
- <text x="27.4" y="30" textLength="109.36" lengthAdjust="spacing">semia</text>
- <text x="27.43" y="43.81" textLength="107.67" lengthAdjust="spacing">GESTIÓN DE SEMILLAS</text>
+<svg class="brand" viewBox="0 0 144 44" aria-hidden="true">
+ <svg y="8" width="28.8" height="36" viewBox="276 376 184 230"><path d="M335 383C301 399 276 441 276 490C276 550 312 601 361 606C380 601 391 586 391 566C391 509 290 535 290 463C290 439 304 419 324 411Q326 395 335 383ZM370 376C419 377 460 427 460 490C460 539 435 581 400 599Q411 586 416 568C436 559 451 537 451 510C451 439 348 461 348 409Q348 386 370 376ZM324 428C331 489 454 464 417 547C411 481 281 510 324 428Z"/></svg>
+ <text x="36.4" y="30" textLength="109.36" lengthAdjust="spacing">semia</text>
+ <text x="36.43" y="43.81" textLength="107.67" lengthAdjust="spacing">GESTIÓN DE SEMILLAS</text>
 </svg>
 </h1>
 <a id="stockLink" href="./docs/stock.html" target="_blank" rel="opener" title="Stock de semillas (nueva pestaña)" aria-label="Stock de semillas (nueva pestaña)">
@@ -564,32 +564,38 @@ function suggestionMenu(input){
 document.querySelectorAll('select').forEach(suggestionMenu)
 </script>
 <script>
-// Las cuentas y las claves de sesión se limitan a este navegador.
 const Account=(()=>{
  const hosted=location.hostname==='semia.acopia.app'
  const home=hosted?'/':'./index.html'
  const dispatch=hosted?'/despacho':'./index.html'
- const rememberId='calculadorasem.remember',savedKey=':remembered-key'
- const sessionId='calculadorasem.session',admin='rmaldonado'
  const by=id=>document.getElementById(id)
+ let user=null
+ const changes=typeof BroadcastChannel==='function'?new BroadcastChannel('semia.session'):null
+ async function api(action,fields={}){
+  if(!hosted)throw Error('Para ingresar, abrí https://semia.acopia.app/')
+  let response,body
+  try{
+   response=await fetch('/api.php',{method:'POST',headers:{'Content-Type':'application/json','X-Semia':'1'},
+    credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(25000),
+    body:JSON.stringify({action,user,...fields})})
+   body=await response.json()
+  }catch{throw Error('No se pudo confirmar la operación. Revisá tu conexión y actualizá antes de reintentar.')}
+  if(response.status===401&&user)location.replace(home)
+  if(!response.ok)throw Error(body.error||'Error de conexión con Semia.')
+  return body
+ }
+ async function access(write,fn){
+  if(!user)throw Error('Ingresá a tu cuenta.')
+  const {data,rev}=await api('read')
+  const result=fn(data)
+  if(write)await api('save',{data,rev})
+  return result
+ }
+ // Lectura de la versión anterior únicamente por solicitud explícita.
  const enc=new TextEncoder()
  const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
  const encode=b=>btoa(String.fromCharCode(...new Uint8Array(b)))
  const random=n=>crypto.getRandomValues(new Uint8Array(n))
- const epoch=user=>'calculadorasem.logout.'+user
- let session
- try{session=JSON.parse(sessionStorage.getItem(sessionId)||localStorage.getItem(rememberId))}catch{}
- function valid(){return session&&session.epoch===localStorage.getItem(epoch(session.user))&&(!session.token||session.until>Date.now())}
- if(!valid()){
-  if(session?.token&&localStorage.getItem(rememberId)===JSON.stringify(session)){
-   localStorage.removeItem(rememberId)
-   const sessionToken=session.token
-   queueMicrotask(()=>storeKey(null,sessionToken).catch(()=>{}))
-  }
-  sessionStorage.removeItem(sessionId)
-  session=null
- }
- const user=session?.user
  let dbPromise
  function open(){
   if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
@@ -626,100 +632,20 @@ const Account=(()=>{
    return JSON.parse(new TextDecoder().decode(plain))
   }catch{throw Error('Usuario o contraseña incorrectos.')}
  }
- async function commit(name,k,salt,value,revision=0,migrate=false){
-  const key=await importKey(k),iv=random(12)
-  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(name)},key,enc.encode(JSON.stringify(value)))
-  const db=await open()
-  return new Promise((resolve,reject)=>{
-   const tx=db.transaction(migrate?['accounts','moves']:['accounts'],'readwrite')
-   const store=tx.objectStore('accounts')
-   const request=store.get(name)
-   request.onsuccess=()=>{
-    if((request.result?.revision||0)!==revision||revision&&!valid()){tx.abort();return}
-    store.put({salt,iv,data,revision:revision+1},name)
-    // El alta cifrada y el traslado del historial anterior se confirman juntos.
-    if(migrate)tx.objectStore('moves').clear()
-   }
-   tx.onabort=()=>reject(tx.error||Error('La cuenta cambió en otra pestaña. Actualizá y volvé a intentar.'))
-   tx.oncomplete=()=>resolve()
-  })
- }
- // El modo persistente conserva una CryptoKey no exportable, nunca la contraseña.
- async function storeKey(entry,expectedToken){
-  const db=await open()
-  return new Promise((resolve,reject)=>{
-   const tx=db.transaction('accounts','readwrite')
-   const store=tx.objectStore('accounts')
-   if(entry)store.put(entry,savedKey)
-   else if(expectedToken){
-    const current=store.get(savedKey)
-    current.onsuccess=()=>{if(current.result?.token===expectedToken)store.delete(savedKey)}
-   }else store.delete(savedKey)
-   tx.oncomplete=resolve
-   tx.onabort=()=>reject(tx.error)
-  })
- }
- async function start(name,key){
-  const meta={user:name,epoch:localStorage.getItem(epoch(name))}
-  if(by('remember').checked){
-   const token=crypto.randomUUID()
-   await storeKey({user:name,token,key:await importKey(key)})
-   meta.until=Date.now()+30*86400000
-   meta.token=token
-   localStorage.setItem(rememberId,JSON.stringify(meta))
-  }else{
-   meta.key=key
-   localStorage.removeItem(rememberId)
-   await storeKey(null)
-  }
-  sessionStorage.setItem(sessionId,JSON.stringify(meta))
- }
- async function access(write,fn){
-  if(!valid())throw Error('Ingresá a tu cuenta.')
-  let key=session.key
-  if(session.token){
-   const saved=await read(savedKey)
-   if(!saved||saved.user!==user||saved.token!==session.token){leave();throw Error('Sesión vencida.')}
-   key=saved.key
-  }
-  const record=await read(user)
-  const value=await unlock(record,user,key)
-  const result=fn(value)
-  if(write)await commit(user,key,record.salt,value,record.revision)
-  return result
- }
- function leave(){
-  sessionStorage.removeItem(sessionId)
-  session=null
-  document.body.hidden=true
-  location.replace(home)
- }
- if(user){
-  const check=()=>{
-   if(session&&!valid()&&session.token&&localStorage.getItem(rememberId)===JSON.stringify(session)){
-    localStorage.removeItem(rememberId)
-    storeKey(null,session.token).catch(()=>{})
-   }
-   if(session&&(!valid()||session.token&&localStorage.getItem(rememberId)!==JSON.stringify(session)))leave()
-  }
-  if(session.token)setInterval(check,30000)
-  window.addEventListener('storage',check)
-  window.addEventListener('pageshow',check)
+
+ async function previous(name,pass){
+  const record=await read(name)
+  if(!record)throw Error('No se encontró esa cuenta en este navegador. Usá el equipo y el dominio donde guardaste los movimientos.')
+  return unlock(record,name,await derive(pass,record.salt))
  }
  const stock=!!by('entry')
  const privateRoute=stock||(hosted&&location.pathname==='/despacho')||new URLSearchParams(location.search).has('hoja')
- if(hosted){
-  const path=stock?'/registro':user||privateRoute?dispatch:home
-  if(location.pathname!==path)history.replaceState(null,'',path+location.search+location.hash)
-  if(stock)document.querySelector('.tools a').href=dispatch
-  else by('stockLink').href='/registro'
- }
  const dialog=document.createElement('dialog')
  dialog.id='auth'
  dialog.setAttribute('aria-labelledby','authTitle')
  dialog.innerHTML=`<form id="authForm">
  <div class="authTitle"><h2 id="authTitle">Ingresar</h2><button type="button" id="closeAuth" aria-label="Cerrar">×</button></div>
- <p id="authNote">Acceso al stock y los despachos de este navegador.</p>
+ <p id="authNote">Ingresá para consultar tu stock y tus despachos desde cualquier equipo.</p>
  <div id="fullName" class="pair" hidden>
   <label>Nombre<input id="firstName" autocomplete="given-name" maxlength="80" disabled></label>
   <label>Apellido<input id="lastName" autocomplete="family-name" maxlength="80" disabled></label>
@@ -727,6 +653,7 @@ const Account=(()=>{
  <label>Usuario<input id="username" autocomplete="username" required maxlength="40" pattern="[A-Za-z0-9._\\-]{3,40}" title="Usá de 3 a 40 letras, números, puntos, guiones o guiones bajos"></label>
  <label id="emailLabel" hidden>Correo electrónico<input type="email" id="email" autocomplete="email" maxlength="254" disabled></label>
  <label>Contraseña<input id="password" type="password" autocomplete="current-password" required></label>
+ <label id="codeLabel" hidden>Código privado de migración<input id="migrationCode" type="password" autocomplete="off" disabled></label>
  <label id="repeatLabel" hidden>Repetí la contraseña<input id="repeat" type="password" autocomplete="new-password"></label>
  <label class="authCheck" id="acceptLabel" hidden><input type="checkbox" id="acceptTerms" disabled><span>Acepto los <a href="./docs/terminos.html" target="_blank" rel="noopener">términos y condiciones</a>.</span></label>
  <label class="authCheck"><input type="checkbox" id="remember"><span>Mantener sesión iniciada <small>30 días. Usá esta opción solo en un equipo propio.</small></span></label>
@@ -742,7 +669,9 @@ const Account=(()=>{
  </div>
  <p id="authError" class="error" role="alert"></p>
  <button class="primary" id="submitAuth">Ingresar</button><button type="button" id="switchAuth">Crear cuenta</button>
- <small>Tu base se guarda en este navegador. Conservá una copia de respaldo. <a href="./docs/cookies.html" target="_blank" rel="noopener">Cookies y privacidad</a></small></form>`
+ <button type="button" id="migrateAccount">Migrar mi cuenta</button>
+ <a id="oldExport" href="#">Descargar movimientos anteriores</a>
+ <small>Tus datos se guardan en Semia. <a href="./docs/cookies.html" target="_blank" rel="noopener">Cookies y privacidad</a></small></form>`
  document.body.append(dialog)
  let mode='login',answer='',expires=0,math=false
  const pick=n=>Math.floor(random(1)[0]*n/256)
@@ -794,6 +723,14 @@ const Account=(()=>{
   }
   answer=''
  }
+
+ const nameValue=()=>by('username').value.trim().toLowerCase()
+ function showCode(){
+  const enabled=mode!=='login'&&nameValue()==='rmaldonado'
+  by('codeLabel').hidden=by('migrationCode').disabled=!enabled
+  by('migrationCode').required=enabled
+ }
+ by('username').oninput=showCode
  function switchMode(next){
   mode=next
   answer=''
@@ -814,86 +751,116 @@ const Account=(()=>{
   by('acceptLabel').hidden=by('acceptTerms').disabled=mode==='login'
   by('acceptTerms').required=mode!=='login'
   by('acceptTerms').checked=false
-  const login=mode==='login',setup=mode==='setup'
-  by('authTitle').textContent=login?'Ingresar':setup?'Elegí tu nueva contraseña':'Crear cuenta'
-  by('submitAuth').textContent=login?'Ingresar':setup?'Activar cuenta':'Crear cuenta'
-  by('authNote').textContent=setup?'Al activar la cuenta, se incorporarán y cifrarán tus registros anteriores de este navegador.':'Acceso al stock y los despachos de este navegador.'
-  by('username').readOnly=setup
-  by('repeatLabel').hidden=login
-  by('repeat').required=!login
-  by('password').autocomplete=login?'current-password':'new-password'
-  by('password').minLength=login?1:10
-  by('password').placeholder=login?'':'Mínimo 10 caracteres'
-  by('password').value=by('repeat').value=by('authError').textContent=''
+
+  const login=mode==='login',migration=mode==='migrate'
+  by('authTitle').textContent=login?'Ingresar':migration?'Migrar mi cuenta':'Crear cuenta'
+  by('submitAuth').textContent=login?'Ingresar':migration?'Copiar mi cuenta a Semia':'Crear cuenta'
+  by('authNote').textContent=login?'Accedé al stock y los despachos desde cualquier equipo.':migration?
+   'Hacelo una sola vez en el navegador donde tenés tus registros. Ingresá tu usuario y contraseña anteriores. Se copiarán el perfil, las órdenes y los movimientos al servidor sin borrar el original.':
+   'Tu cuenta estará disponible en todos tus equipos. El correo aún no se verifica.'
+  by('repeatLabel').hidden=by('repeat').disabled=!register
+  by('repeat').required=register
+  by('password').autocomplete=register?'new-password':'current-password'
+  by('password').minLength=register?10:1
+  by('password').placeholder=register?'Mínimo 10 caracteres':''
+  by('password').value=by('repeat').value=by('migrationCode').value=by('authError').textContent=''
   by('switchAuth').textContent=login?'Crear cuenta':'Volver al ingreso'
-  if(register)by('authNote').textContent='Tu cuenta se activa en este navegador. Por ahora no enviamos códigos por correo.'
-  if(setup)by('password').focus()
+  by('migrateAccount').hidden=!login
+  by('oldExport').hidden=!migration
+  showCode()
  }
+ by('migrateAccount').onclick=()=>switchMode('migrate')
  by('switchAuth').onclick=()=>switchMode(mode==='login'?'register':'login')
  by('closeAuth').onclick=()=>dialog.close()
  dialog.onclose=()=>{if(privateRoute)location.replace(home);else switchMode('login')}
+ by('oldExport').onclick=async e=>{
+  e.preventDefault()
+  try{
+   const data=await previous(nameValue(),by('password').value)
+   const a=document.createElement('a')
+   a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,moves:data.moves})],{type:'application/json'}))
+   a.download='Semia-anterior.json'
+   a.click()
+   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+   by('authError').textContent='Respaldo sin cifrar. Ingresá a tu cuenta en Semia y usá Restaurar en Registro.'
+  }catch(err){by('authError').textContent=err.message}
+ }
  by('authForm').onsubmit=async e=>{
   e.preventDefault()
-  const name=by('username').value.toLowerCase(),pass=by('password').value,action=mode
+  const name=nameValue(),pass=by('password').value,action=mode
   const submit=by('submitAuth')
-  submit.disabled=by('switchAuth').disabled=true
+  submit.disabled=by('switchAuth').disabled=by('migrateAccount').disabled=true
   by('authError').textContent=''
   try{
-   if(!crypto.subtle)throw Error('Para acceder a tu cuenta, abrí el sitio con HTTPS.')
-   const record=await read(name)
-   let key
-   if(action==='login'){
-    if(!record&&name===admin&&await derive(pass,decode('S047s5K/PviUjNNrfsN4NA=='))==='F3iIlm7Ji5NNpK7cZNI97yvmHJUEt5iY10dPCGr4pF4='){
-     switchMode('setup')
-     return
-    }
-    if(!record)throw Error('Usuario o contraseña incorrectos.')
-    key=await derive(pass,record.salt)
-    await unlock(record,name,key)
-   }else{
-    if(record||name===admin&&action!=='setup')throw Error('Ese usuario ya existe. Ingresá con tu contraseña.')
-    if(pass!==by('repeat').value||pass.length<10||pass.toLowerCase()===name)throw Error('Usá una contraseña distinta del usuario, de al menos 10 caracteres, y repetila igual.')
-    if(!by('acceptTerms').checked)throw Error('Aceptá los términos para continuar.')
-    const registration={termsVersion:'2026-12-31',acceptedAt:new Date().toISOString()}
-    if(action==='register'){
-     registration.firstName=by('firstName').value.trim()
-     registration.lastName=by('lastName').value.trim()
-     if(!registration.firstName||!registration.lastName)throw Error('Completá tu nombre y apellido.')
-     const email=by('email').value.trim().toLowerCase()
-     if(!by('email').validity.valid||!/^\S+@[^@\s]+\.[^@\s]+$/.test(email))throw Error('Ingresá un correo electrónico válido.')
+   const fields={name,pass,remember:by('remember').checked}
+   if(action!=='login'){
+    fields.terms=by('acceptTerms').checked
+    fields.code=by('migrationCode').value
+    if(action==='migrate'){
+     fields.data=await previous(name,pass)
+     fields.data.registration??={}
+    }else{
+     if(pass!==by('repeat').value||pass.toLowerCase()===name)throw Error('Repetí la contraseña y usá una distinta del usuario.')
      validateHuman()
-     registration.email=email
-     registration.verifiedAt=null
+     const registration={firstName:by('firstName').value.trim(),lastName:by('lastName').value.trim(),email:by('email').value.trim().toLowerCase()}
+     fields.data={profile:{},high:0,moves:[],registration}
     }
-    const salt=random(16)
-    key=await derive(pass,salt)
-    const legacy=action==='setup'
-    const moves=legacy?await read(name,true):[]
-    await commit(name,key,salt,{moves,registration,profile:{},high:legacy?Number(localStorage.getItem('calculadorasem.lastTicket'))||0:0},0,legacy)
    }
-   await start(name,key)
+   await api(action,fields)
+   if((await api('session')).user!==name)throw Error('Habilitá las cookies de sesión para ingresar.')
    window.dispatchEvent(new Event('seed-login'))
-   location.reload()
+   changes?.postMessage('session')
+   location.replace((stock?'/registro':dispatch)+location.search+location.hash)
   }catch(err){if(mode==='register'&&!answer)renew();by('authError').textContent=err.message}
-  finally{submit.disabled=by('switchAuth').disabled=false}
+  finally{submit.disabled=by('switchAuth').disabled=by('migrateAccount').disabled=false}
  }
- if(!user){
-  if(privateRoute)dialog.showModal()
-  if(!stock)by('signIn').onclick=()=>dialog.showModal()
- }else{
+ async function init(){
+  let error=''
+  if(hosted){
+   try{user=(await api('session')).user}catch(e){error=e.message}
+   const path=stock?'/registro':user||privateRoute?dispatch:home
+   if(location.pathname!==path)history.replaceState(null,'',path+location.search+location.hash)
+   if(stock)document.querySelector('.tools a').href=dispatch
+   else by('stockLink').href='/registro'
+  }
+  if(!user){
+   if(error)by('authError').textContent=error
+   if(!hosted&&stock){location.replace('./index.html');return}
+   if(privateRoute&&!dialog.open)dialog.showModal()
+   return
+  }
   document.body.classList.add('signed')
   if(stock)document.querySelector('main').hidden=false
   by('logout').onclick=async()=>{
-   localStorage.setItem(epoch(user),crypto.randomUUID())
    try{
-    if(JSON.parse(localStorage.getItem(rememberId))?.user===user){
-     localStorage.removeItem(rememberId)
-     await storeKey(null)
-    }
-   }finally{leave()}
+    await api('logout')
+    changes?.postMessage('session')
+    location.replace(home)
+   }catch(err){by('logout').textContent='Reintentar cierre de sesión'}
   }
  }
- return {user,access,dispatch}
+ if(!stock&&!hosted)by('signIn').textContent='Acceso y respaldo'
+ if(!stock)by('signIn').onclick=()=>{
+  if(!hosted){
+   switchMode('migrate')
+   by('authTitle').textContent='Recuperar movimientos'
+   by('authNote').textContent='Descargá tu respaldo con el usuario y la contraseña anteriores. Para entrar a la cuenta en línea, abrí semia.acopia.app.'
+   by('authForm').querySelectorAll('.authCheck,#submitAuth,#switchAuth,#codeLabel,small').forEach(el=>el.style.setProperty('display','none','important'))
+   by('authForm').onsubmit=e=>{e.preventDefault();by('oldExport').click()}
+   by('username').oninput=null
+   if(!by('goSemia')){
+    const a=document.createElement('a')
+    a.id='goSemia'
+    a.href='https://semia.acopia.app/'
+    a.textContent='Ir a Semia'
+    by('authForm').append(a)
+   }
+  }
+  dialog.showModal()
+ }
+ changes?.addEventListener('message',()=>location.reload())
+ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+ return {get user(){return user},access,dispatch,ready:init()}
 })()
 </script>
 <script>
@@ -1507,7 +1474,7 @@ async function loadStock(){
      el('printTicket').click()
     }
    }
-   else feedback('No se encontró la hoja en este navegador.',true)
+   else feedback('No se encontró la hoja en esta cuenta.',true)
   }else if(active||ticket){
    const group=groups.get((active||ticket.order).root)
    if(ticket){
@@ -1523,7 +1490,7 @@ async function loadStock(){
    }
   }
   updateDelivery()
- }catch(e){feedback('No se pudo abrir el stock local. '+e.message,true)}
+ }catch(e){feedback('No se pudo consultar el stock. '+e.message,true)}
 }
 function lockTicket(locked){
  document.querySelectorAll('#sowing input,#sowing button,#delivery input,#delivery select,#copyQty').forEach(control=>control.disabled=locked)
@@ -1593,6 +1560,7 @@ register.onclick=async()=>{
 window.addEventListener('seed-login',()=>{
  sessionStorage.setItem('calculadorasem.plan',JSON.stringify({...snapshot(),values}))
 })
+Account.ready.then(()=>{
 if(Account.user){
  const rawPlan=sessionStorage.getItem('calculadorasem.plan')
  sessionStorage.removeItem('calculadorasem.plan')
@@ -1670,7 +1638,10 @@ if(Account.user){
      if(parts.length===2&&!next.farm.includes(parts[0]))next.farm.push(parts[0])
     }
    }
-   await Account.access(true,data=>{data.profile=next})
+   await Account.access(true,data=>{
+    if(JSON.stringify(data.profile)!==JSON.stringify(saved))throw Error('El perfil cambió en otro equipo. Cerrá y volvé a abrir el perfil.')
+    data.profile=next
+   })
    saved=next
    suggest()
    profile.close()
@@ -1678,6 +1649,8 @@ if(Account.user){
  }
  refreshProfile().catch(err=>feedback(err.message,true))
 }
+
+})
 </script>
 <script>
 ;(()=>{
@@ -1688,7 +1661,7 @@ if(Account.user){
  panel.setAttribute('role','region')
  panel.setAttribute('aria-labelledby','cookieHeading')
  panel.innerHTML=`<div><strong id="cookieHeading">Cookies y privacidad en Semia</strong>
- <p>Tu cuenta, stock y despachos se guardan en este navegador. Si aceptás, Semia también recordará cuántas órdenes mostrar por página. No usamos cookies publicitarias. <a href="./docs/cookies.html">Más información</a></p></div>
+ <p>Semia usa una cookie necesaria para iniciar sesión. Tu cuenta, stock y despachos se guardan en el servidor. Si aceptás, Semia también recordará cuántas órdenes mostrar por página. No usamos cookies publicitarias. <a href="./docs/cookies.html">Más información</a></p></div>
  <div class="cookieActions"><button type="button" id="essentialOnly">Solo necesarias</button><button type="button" id="acceptCookies" class="primary">Aceptar</button></div>`
  document.body.append(panel)
  const settings=document.createElement('button')

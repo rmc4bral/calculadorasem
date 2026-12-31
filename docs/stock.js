@@ -149,7 +149,7 @@ async function refresh(){
   suggestions()
   renderStock()
   filter()
- }catch(e){show('No se pudo leer la base local. '+e.message,true)}
+ }catch(e){show('No se pudo consultar el registro. '+e.message,true)}
 }
 function download(name,type,content){
  const a=make('a')
@@ -404,4 +404,4 @@ get('conversion').onsubmit=async e=>{
  }catch(error){conversionStatus(error.message,true)}
  finally{busy=false;await refresh()}
 }
-if(Account.user){get('stockUser').textContent=Account.user;Inventory.watch(refresh)}
+Account.ready.then(()=>{if(Account.user)Inventory.watch(refresh)})

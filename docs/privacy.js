@@ -6,7 +6,7 @@
  panel.setAttribute('role','region')
  panel.setAttribute('aria-labelledby','cookieHeading')
  panel.innerHTML=`<div><strong id="cookieHeading">Cookies y privacidad en Semia</strong>
- <p>Tu cuenta, stock y despachos se guardan en este navegador. Si aceptás, Semia también recordará cuántas órdenes mostrar por página. No usamos cookies publicitarias. <a href="./cookies.html">Más información</a></p></div>
+ <p>Semia usa una cookie necesaria para iniciar sesión. Tu cuenta, stock y despachos se guardan en el servidor. Si aceptás, Semia también recordará cuántas órdenes mostrar por página. No usamos cookies publicitarias. <a href="./cookies.html">Más información</a></p></div>
  <div class="cookieActions"><button type="button" id="essentialOnly">Solo necesarias</button><button type="button" id="acceptCookies" class="primary">Aceptar</button></div>`
  document.body.append(panel)
  const settings=document.createElement('button')

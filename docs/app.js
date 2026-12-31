@@ -478,7 +478,7 @@ async function loadStock(){
      el('printTicket').click()
     }
    }
-   else feedback('No se encontró la hoja en este navegador.',true)
+   else feedback('No se encontró la hoja en esta cuenta.',true)
   }else if(active||ticket){
    const group=groups.get((active||ticket.order).root)
    if(ticket){
@@ -494,7 +494,7 @@ async function loadStock(){
    }
   }
   updateDelivery()
- }catch(e){feedback('No se pudo abrir el stock local. '+e.message,true)}
+ }catch(e){feedback('No se pudo consultar el stock. '+e.message,true)}
 }
 function lockTicket(locked){
  document.querySelectorAll('#sowing input,#sowing button,#delivery input,#delivery select,#copyQty').forEach(control=>control.disabled=locked)
@@ -564,6 +564,7 @@ register.onclick=async()=>{
 window.addEventListener('seed-login',()=>{
  sessionStorage.setItem('calculadorasem.plan',JSON.stringify({...snapshot(),values}))
 })
+Account.ready.then(()=>{
 if(Account.user){
  const rawPlan=sessionStorage.getItem('calculadorasem.plan')
  sessionStorage.removeItem('calculadorasem.plan')
@@ -641,7 +642,10 @@ if(Account.user){
      if(parts.length===2&&!next.farm.includes(parts[0]))next.farm.push(parts[0])
     }
    }
-   await Account.access(true,data=>{data.profile=next})
+   await Account.access(true,data=>{
+    if(JSON.stringify(data.profile)!==JSON.stringify(saved))throw Error('El perfil cambió en otro equipo. Cerrá y volvé a abrir el perfil.')
+    data.profile=next
+   })
    saved=next
    suggest()
    profile.close()
@@ -649,3 +653,5 @@ if(Account.user){
  }
  refreshProfile().catch(err=>feedback(err.message,true))
 }
+
+})
