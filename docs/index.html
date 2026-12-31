@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Calculadora de siembra</title>
-  <link rel="stylesheet" href="./ui.css?v=3">
-  <link rel="stylesheet" href="./styles.css?v=14">
+  <link rel="stylesheet" href="./ui.css?v=4">
+  <link rel="stylesheet" href="./styles.css?v=15">
+<meta name="verification-endpoint" content="">
 </head>
 <body>
 <main><header><svg width="43" height="43" viewBox="0 0 44 44" fill="#236142"><path d="M20 39V25Q19 8 41 5Q41 23 24 25V39M20 31Q1 30 2 13Q19 14 20 31"/></svg><h1>Calculadora de siembra</h1>
@@ -62,8 +63,8 @@
 </form>
 </section>
 <div id="pending" hidden>
-<div class="pendingTitle"><h2>Órdenes pendientes</h2><label>Día <input type="date" id="pendingDay"></label><button id="today">Hoy</button><strong id="pendingSum"></strong></div>
-<div class="orderScroll"><table><thead><tr><th>N° de orden</th><th>Campo / Lote</th><th>Contratista</th><th>Variedad</th><th>Total</th><th>Retirado</th><th>Pendiente</th><th></th></tr></thead><tbody id="pendingRows"></tbody></table></div>
+<div class="pendingTitle"><h2>Órdenes del día</h2><select id="orderFilter" aria-label="Filtrar por estado de la orden"><option value="all">Todas</option><option value="pending">Pendientes</option><option value="done">Completas</option></select><label>Día <input type="date" id="pendingDay"></label><button id="today">Hoy</button><strong id="pendingSum"></strong></div>
+<div class="orderScroll"><table><thead><tr><th>N° de orden</th><th>Campo</th><th>Lote</th><th>Contratista</th><th>Grano</th><th>Variedad</th><th>Estado</th><th>Total</th><th>Retirado</th><th>Pendiente</th><th aria-label="Acciones"></th></tr></thead><tbody id="pendingRows"></tbody></table></div>
 <div class="pager"><label>Filas <select id="limit"><option>10</option><option>25</option><option>50</option></select></label>
 <span id="pageInfo" aria-live="polite"></span><button id="prev" aria-label="Página anterior">‹</button><button id="next" aria-label="Página siguiente">›</button></div>
 </div>
@@ -73,15 +74,15 @@
 <div id="choices"></div>
 <button type="button" onclick="this.closest('dialog').close()">Cancelar</button>
 </dialog>
-<dialog id="help"><h2>Cómo se calcula</h2>Metros de surco por ha = 1.000.000 ÷ distancia entre surcos en cm.<br>Sem/ha = sem/m × metros de surco por ha.<br>Sem/m = sem/ha ÷ metros de surco por ha.<br>Con Kg/ha se usa la dosis ingresada directamente.<br>Con PMS se calcula la dosis en kg/ha = sem/ha × PMS en gramos ÷ 1.000.000.<br>Kg totales = kg/ha × superficie en ha.<br>En automático, se divide el total por 800 kg y se redondea hacia arriba para obtener la cantidad de bolsas. El peso se reparte por igual y se redondea hacia arriba a la décima de kilo (100 g).<br>Si las bolsas ya vienen cargadas, escribí su peso real. Se mantiene fijo hasta que pulses Auto. El despacho se calcula con bolsas completas. El total no incluye margen por pérdidas.<button type="button" onclick="this.closest('dialog').close()">Cerrar</button></dialog></main>
+<dialog id="help"><h2>Cómo se calcula</h2>Metros de surco por ha = 1.000.000 ÷ distancia entre surcos en cm.<br>Sem/ha = sem/m × metros de surco por ha.<br>Sem/m = sem/ha ÷ metros de surco por ha.<br>Con Kg/ha se usa la dosis ingresada directamente.<br>Con PMS se calcula la dosis en kg/ha = sem/ha × PMS en gramos ÷ 1.000.000.<br>Kg totales = kg/ha × superficie en ha.<br>En automático, se divide el total por 800 kg y se redondea hacia arriba para obtener la cantidad de bolsas. El peso se reparte por igual y se redondea hacia arriba a la décima de kilo (100 g).<br>Si las bolsas ya vienen cargadas, escribí su peso real. Se mantiene fijo hasta que pulses Auto. El despacho se calcula con bolsas completas. El total no incluye margen por pérdidas.<button type="button" onclick="this.closest('dialog').close()">Cerrar</button></dialog><footer class="siteFoot"><span>rodma.dev</span><a href="./terminos.html">Términos y condiciones</a><a href="./cookies.html">Cookies y privacidad</a></footer></main>
 <dialog id="profileDialog"><form id="profileForm">
 <div class="authTitle"><h2 id="profileTitle">Perfil</h2><button type="button" id="closeProfile" aria-label="Cerrar">×</button></div>
 <p>Escribí una opción por línea. Al despachar, podés elegir una sugerencia o escribir un dato nuevo.</p>
 <div id="presets"></div><small>Para asociar lotes a un campo, escribí una línea por lote. Ejemplo: Baguales | 4</small>
 <p id="profileError" role="alert" class="error"></p><button class="primary">Guardar perfil</button></form></dialog>
 <script src="./suggestions.js?v=1"></script>
-<script src="./account.js?v=2"></script>
+<script src="./account.js?v=3"></script>
 <script src="./inventory.js?v=5"></script>
-<script src="./app.js?v=16"></script>
+<script src="./app.js?v=17"></script>
 </body>
 </html>

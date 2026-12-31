@@ -1,6 +1,7 @@
 <!doctype html><html lang="es-AR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stock de semillas</title><link rel="stylesheet" href="ui.css?v=3"><link rel="stylesheet" href="stock.css?v=11"></head>
+<title>Stock de semillas</title><link rel="stylesheet" href="ui.css?v=4"><link rel="stylesheet" href="stock.css?v=11"><meta name="verification-endpoint" content="">
+</head>
 <body><main hidden>
 <header><div><h1>Stock de semillas</h1></div>
 <div class="tools"><a class="icon" href="./index.html">Calculadora</a><button id="logout">Cerrar sesión</button><button id="backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Guardar respaldo</button><button id="restore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7M12 7v6l3 2"/></svg>Restaurar</button><input hidden type="file" id="file" accept=".json,application/json"></div></header>
@@ -49,7 +50,7 @@
 <button id="edit" class="icon" title="Editar movimientos seleccionados" aria-label="Editar movimientos seleccionados" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l4 4M4 20l5-1 12-12a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15z"/></svg></button><button id="remove" class="icon" title="Borrar movimientos seleccionados" aria-label="Borrar movimientos seleccionados" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></div></div>
 <div class="result" role="status"><span id="result"></span> <button id="undo" hidden>Deshacer</button></div>
 <div class="scroll"><table><thead><tr><th class="pick"><input type="checkbox" id="all" aria-label="Seleccionar todos los movimientos filtrados" title="Seleccionar todos los movimientos filtrados"></th><th>Fecha</th><th>Hora</th><th>Movimiento</th><th>Orden / Hoja</th><th>Grano</th><th>Variedad</th><th>Estado</th><th>Campo</th><th>Lote</th><th>Contratista</th><th>Tolvero</th><th>Despachante</th><th>Cantidad</th></tr></thead><tbody id="moves"></tbody></table></div>
-</section></main>
+</section><footer class="siteFoot"><span>rodma.dev</span><a href="./terminos.html">Términos y condiciones</a><a href="./cookies.html">Cookies y privacidad</a></footer></main>
 <dialog id="review" aria-labelledby="heading">
 <form id="correction">
 <h2 id="heading"></h2><p id="explanation"></p>
@@ -57,4 +58,4 @@
 <div class="bottom"><span id="problem" role="alert" class="error"></span>
 <button type="button" id="cancel">Cancelar</button><button type="submit" id="apply"></button></div>
 </form></dialog>
-<script src="suggestions.js?v=1"></script><script src="account.js?v=2"></script><script src="inventory.js?v=5"></script><script src="excel.js?v=1"></script><script src="stock.js?v=13"></script></body></html>
+<script src="suggestions.js?v=1"></script><script src="account.js?v=3"></script><script src="inventory.js?v=5"></script><script src="excel.js?v=1"></script><script src="stock.js?v=13"></script></body></html>

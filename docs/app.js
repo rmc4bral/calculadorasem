@@ -360,11 +360,14 @@ let orderPage=1,followToday=true
 function renderOrders(){
  if(followToday)el('pendingDay').value=dayOf(new Date())
  const day=el('pendingDay').value
- const list=[...groups.values()].filter(o=>o.left>0&&o.moves.some(r=>dayOf(new Date(r.at))===day)).sort((a,b)=>b.root-a.root)
+ const status=el('orderFilter').value
+ const list=[...groups.values()].filter(o=>o.moves.some(r=>dayOf(new Date(r.at))===day))
+  .filter(o=>status==='all'||(status==='done'?o.left===0:o.left>0))
+  .sort((a,b)=>Number(a.left===0)-Number(b.left===0)||b.root-a.root)
  const size=Number(el('limit').value),pages=Math.max(1,Math.ceil(list.length/size))
  orderPage=Math.min(pages,Math.max(1,orderPage))
  el('pending').hidden=false
- el('pageInfo').textContent=list.length+(list.length===1?' pendiente':' pendientes')+' · Página '+orderPage+' de '+pages
+ el('pageInfo').textContent=list.length+(list.length===1?' orden':' órdenes')+' · Página '+orderPage+' de '+pages
  el('prev').disabled=orderPage===1
  el('next').disabled=orderPage===pages
  el('pendingSum').textContent=kgText(list.reduce((sum,o)=>sum+o.left,0))+' por retirar'
@@ -372,18 +375,28 @@ function renderOrders(){
  body.replaceChildren()
  if(!list.length){
   const empty=body.insertRow().insertCell()
-  empty.colSpan=8
-  empty.textContent='No hay órdenes pendientes con retiros en esta fecha.'
+  empty.colSpan=11
+  empty.textContent='No hay órdenes para esta fecha y filtro.'
  }
  for(const group of list.slice((orderPage-1)*size,orderPage*size)){
   const r=group.moves.at(-1)
   const tr=body.insertRow()
-  const cells=[num(group.root),r.farm+' / '+r.lot,r.contractor,Inventory.label(r),kgText(group.total),kgText(group.total-group.left),kgText(group.left)]
+  const cells=[num(group.root),r.farm,r.lot,r.contractor,r.grain,r.name,r.treated?'Inoculada':'Cruda',kgText(group.total),kgText(group.total-group.left),kgText(group.left)]
   cells.forEach((value,i)=>{
    const cell=tr.insertCell()
    cell.dataset.label=el('pending').querySelectorAll('th')[i].textContent
    cell.textContent=value
   })
+  const state=document.createElement('span')
+  state.className='orderState '+(group.left?'waiting':'complete')
+  state.title=group.left?'Orden pendiente':'Orden completa'
+  state.setAttribute('role','img')
+  state.setAttribute('aria-label',state.title)
+  state.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="'+(group.left?'M12 7v5l3 2':'M8 12l3 3 5-6')+'"/></svg>'
+  const number=document.createElement('span')
+  number.className='orderNumber'
+  number.append(state,tr.cells[0].textContent)
+  tr.cells[0].replaceChildren(number)
   const button=document.createElement('button')
   button.type='button'
   button.textContent='Continuar retiro'
@@ -397,7 +410,8 @@ function renderOrders(){
   print.onclick=()=>chooseSheet(group)
   const tools=document.createElement('div')
   tools.className='orderTools'
-  tools.append(print,button)
+  tools.append(print)
+  if(group.left)tools.append(button)
   tr.insertCell().append(tools)
  }
 }
@@ -566,7 +580,7 @@ if(Account.user){
  }
  el('prev').onclick=()=>{orderPage--;renderOrders()}
  el('next').onclick=()=>{orderPage++;renderOrders()}
- el('limit').onchange=()=>{orderPage=1;renderOrders()}
+ el('orderFilter').onchange=el('limit').onchange=()=>{orderPage=1;renderOrders()}
  el('pendingDay').onchange=()=>{orderPage=1;followToday=!el('pendingDay').value;renderOrders()}
  el('today').onclick=()=>{orderPage=1;followToday=true;renderOrders()}
  setInterval(()=>{if(followToday&&el('pendingDay').value!==dayOf(new Date()))el('today').click()},30000)

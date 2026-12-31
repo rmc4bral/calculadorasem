@@ -65,3 +65,24 @@
  .suggestionMenu [role=option]:is(:hover,[aria-selected=true]){background:#e1eee9;color:#105843}
 }
 @media print{.suggestionMenu{display:none!important}}
+@media screen{
+ #auth .authCheck{display:flex;align-items:flex-start;gap:9px;cursor:pointer}
+ #auth .authCheck input{flex:none;width:16px;height:16px;margin:1px 0 0;padding:0;accent-color:var(--accent)}
+ #auth .authCheck small{font-size:12px}
+ #auth a,.siteFoot a,.legal a{color:var(--accent);text-underline-offset:3px}
+ #auth #emailCode{letter-spacing:.28em;text-transform:uppercase}
+ #auth #emailCode::placeholder{letter-spacing:normal;text-transform:none}
+ #auth #authNote{overflow-wrap:anywhere}
+ #auth form{gap:11px}
+ .siteFoot{display:flex;gap:10px 20px;align-items:center;justify-content:center;flex-wrap:wrap;color:var(--sub);font-size:12px;margin:15px auto;padding:6px 0 12px}
+ .siteFoot a{text-decoration:none}
+ .siteFoot a:hover{text-decoration:underline}
+ .legal{max-width:730px;margin:auto;padding:clamp(24px,6vw,64px) 20px;line-height:1.6;font-size:15px}
+ .legal article{background:var(--glass);border:1px solid var(--edge);border-radius:4px;padding:clamp(18px,4vw,38px);margin:22px 0}
+ .legal h2{margin:24px 0 6px;font-size:17px}
+ .legal p{margin:6px 0 14px}
+ .legal small{color:var(--sub)}
+ .legal .back{display:inline-block;background:#1c2e31;color:white;text-decoration:none;border-radius:4px;padding:9px 17px}
+ .legal .number{font-size:68px;letter-spacing:-.05em;color:var(--accent);line-height:1.2}
+}
+@media print{.siteFoot{display:none}}

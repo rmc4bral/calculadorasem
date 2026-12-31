@@ -98,8 +98,8 @@
  #pending table{border-collapse:collapse;width:100%;font-size:13px}
  #pending th,#pending td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
  #pending th{font-size:12px;color:var(--sub);background:#203c4709}
- #pending td:nth-child(n+5),#pending th:nth-child(n+5){text-align:right;white-space:nowrap}
- #pending td:nth-child(7){color:var(--accent);font-weight:600}
+ #pending td:nth-child(n+8),#pending th:nth-child(n+8){text-align:right;white-space:nowrap}
+ #pending td:nth-child(10){color:var(--accent);font-weight:600}
  #pending tr:last-child td{border-bottom:none}
  #pending td button{min-height:30px}
  #pending td:first-child{font-weight:600}
@@ -163,4 +163,19 @@
 }
 @media print{
  body:not(.signed) #receipt,#auth,#profileDialog{display:none!important}
+}
+
+@media screen{
+ #orderFilter{width:auto;height:32px;padding-block:3px}
+ .orderNumber{display:inline-flex;align-items:center;gap:7px}
+ .orderState{display:inline-flex;flex:none}
+ .orderState svg{width:17px;height:17px}
+ .waiting{color:#a36812}
+ .complete{color:#13705a}
+ #pending td:nth-child(n+2):nth-child(-n+7){overflow-wrap:anywhere;max-width:18em}
+ @media(max-width:759px){
+  #pending td:nth-child(n+2):nth-child(-n+7){max-width:none;gap:12px;text-align:right}
+  #pending td:before{flex:none}
+  #pending td[colspan]::before{display:none}
+ }
 }
