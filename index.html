@@ -54,6 +54,23 @@
  .tools a.icon{color:inherit;text-decoration:none;font-size:13px}
  @media(max-width:520px){#presets{grid-template-columns:1fr}}
 }
+@media screen{
+ .tools a.icon{width:auto;padding:0 12px;white-space:nowrap}
+ .tools>*{flex:none}
+ .suggestions{position:relative}
+ .suggestions.withChoices input:not(:disabled){padding-right:26px}
+ .suggestions.withChoices:has(input:enabled)::after{
+  content:"";position:absolute;right:13px;width:6px;height:6px;border:solid var(--sub);border-width:0 1.5px 1.5px 0;
+  transform:rotate(45deg);pointer-events:none;top:calc(50% - 5px)
+ }
+ label.suggestions.withChoices:has(input:enabled)::after{top:auto;bottom:16px}
+ .suggestions.withChoices:has(input[aria-expanded=true])::after{transform:rotate(225deg);margin-top:4px}
+ .suggestionMenu{position:fixed;z-index:1000;overflow-y:auto;overscroll-behavior:contain;background:#fbfdfc;
+  border:1px solid var(--edge);border-radius:4px;box-shadow:0 5px 16px #192e3521;padding:3px;font-size:14px}
+ .suggestionMenu [role=option]{padding:9px 10px;cursor:pointer;border-radius:3px;overflow-wrap:anywhere}
+ .suggestionMenu [role=option]:is(:hover,[aria-selected=true]){background:#e1eee9;color:#105843}
+}
+@media print{.suggestionMenu{display:none!important}}
 </style>
   <style>
 *{box-sizing:border-box}
@@ -297,6 +314,96 @@
 <div id="presets"></div><small>Para asociar lotes a un campo, escribí una línea por lote. Ejemplo: Baguales | 4</small>
 <p id="profileError" role="alert" class="error"></p><button class="primary">Guardar perfil</button></form></dialog>
 <script>
+// Lista editable compartida por los datos de despacho y el ingreso de stock.
+function suggestionMenu(input){
+ const box=input.closest('.field')||input.parentElement
+ box.classList.add('suggestions')
+ input.autocomplete='off'
+ input.setAttribute('role','combobox')
+ input.setAttribute('aria-autocomplete','list')
+ const menu=document.createElement('div')
+ menu.id='options-'+input.id
+ menu.className='suggestionMenu'
+ menu.setAttribute('role','listbox')
+ menu.setAttribute('aria-label',input.labels[0]?.textContent.trim()||'Opciones')
+ input.setAttribute('aria-controls',menu.id)
+ document.body.append(menu)
+ let items=[],active=-1
+ const normalize=v=>v.toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+ function close(){
+  menu.hidden=true
+  input.setAttribute('aria-expanded','false')
+  input.removeAttribute('aria-activedescendant')
+  active=-1
+ }
+ close()
+ function position(){
+  if(menu.hidden)return
+  const r=(box.matches('.field')?box:input).getBoundingClientRect()
+  const below=innerHeight-r.bottom-12,above=r.top-12
+  const up=below<Math.min(menu.scrollHeight,210)&&above>below
+  Object.assign(menu.style,{width:r.width+'px',left:r.left+'px',maxHeight:Math.max(0,Math.min(220,up?above:below))+'px',
+   top:up?'auto':r.bottom+4+'px',bottom:up?innerHeight-r.top+4+'px':'auto'})
+ }
+ function choose(option){
+  input.value=option.textContent
+  input.focus({preventScroll:true})
+  input.dispatchEvent(new Event('input',{bubbles:true}))
+  input.dispatchEvent(new Event('change',{bubbles:true}))
+  close()
+ }
+ function render(filter=false){
+  close()
+  if(input.disabled)return
+  const query=filter?normalize(input.value.trim()):''
+  const results=items.filter(v=>normalize(v).includes(query))
+  if(!results.length||query&&items.includes(input.value))return
+  menu.replaceChildren(...results.map((value,i)=>{
+   const option=document.createElement('div')
+   option.setAttribute('role','option')
+   option.id=menu.id+'-'+i
+   option.textContent=value
+   option.setAttribute('aria-selected','false')
+   option.onclick=()=>choose(option)
+   return option
+  }))
+  menu.hidden=false
+  input.setAttribute('aria-expanded','true')
+  menu.scrollTop=0
+  position()
+ }
+ menu.onmousedown=e=>e.preventDefault()
+ input.addEventListener('click',e=>{
+  if(!menu.hidden&&e.clientX>=input.getBoundingClientRect().right-32)close()
+  else render()
+ })
+ input.addEventListener('input',()=>render(true))
+ input.addEventListener('blur',close)
+ input.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!menu.hidden){e.preventDefault();close();return}
+  if(e.key==='Enter'&&!menu.hidden&&active>=0){e.preventDefault();choose(menu.children[active]);return}
+  if(!['ArrowDown','ArrowUp'].includes(e.key))return
+  if(menu.hidden)render()
+  if(menu.hidden)return
+  e.preventDefault()
+  if(active>=0)menu.children[active].setAttribute('aria-selected','false')
+  const n=menu.children.length
+  active=e.key==='ArrowDown'?(active+1)%n:active<=0?n-1:active-1
+  const option=menu.children[active]
+  option.setAttribute('aria-selected','true')
+  input.setAttribute('aria-activedescendant',option.id)
+  option.scrollIntoView({block:'nearest'})
+ })
+ window.addEventListener('resize',position)
+ window.addEventListener('scroll',position)
+ return names=>{
+  items=[...new Set(names)]
+  box.classList.toggle('withChoices',!!items.length)
+  if(!menu.hidden)render(true)
+ }
+}
+</script>
+<script>
 // Las cuentas y las claves de sesión se limitan a este navegador.
 const Account=(()=>{
  const sessionId='calculadorasem.session',admin='rmaldonado'
@@ -390,7 +497,7 @@ const Account=(()=>{
  dialog.setAttribute('aria-labelledby','authTitle')
  dialog.innerHTML=`<form id="authForm">
  <div class="authTitle"><h2 id="authTitle">Ingresar</h2><button type="button" id="closeAuth" aria-label="Cerrar">×</button></div>
- <p>Acceso al stock y los despachos de este navegador.</p>
+ <p id="authNote">Acceso al stock y los despachos de este navegador.</p>
  <label>Usuario<input id="username" autocomplete="username" required maxlength="40" pattern="[A-Za-z0-9._\\-]{3,40}" title="Usá de 3 a 40 letras, números, puntos, guiones o guiones bajos"></label>
  <label>Contraseña<input id="password" type="password" autocomplete="current-password" required></label>
  <label id="repeatLabel" hidden>Repetí la contraseña<input id="repeat" type="password" autocomplete="new-password"></label>
@@ -404,6 +511,7 @@ const Account=(()=>{
   const login=mode==='login',setup=mode==='setup'
   by('authTitle').textContent=login?'Ingresar':setup?'Elegí tu nueva contraseña':'Crear cuenta'
   by('submitAuth').textContent=login?'Ingresar':setup?'Activar cuenta':'Crear cuenta'
+  by('authNote').textContent=setup?'Al activar la cuenta, se incorporarán y cifrarán tus registros anteriores de este navegador.':'Acceso al stock y los despachos de este navegador.'
   by('username').readOnly=setup
   by('repeatLabel').hidden=login
   by('repeat').required=!login
@@ -442,7 +550,6 @@ const Account=(()=>{
     key=await derive(pass,salt)
     const legacy=action==='setup'
     const moves=legacy?await read(name,true):[]
-    if(moves.length&&!confirm('Se encontraron '+moves.length+' registros anteriores en este navegador. ¿Trasladarlos a la cuenta '+name+' y protegerlos con la nueva contraseña?'))return
     await commit(name,key,salt,{moves,profile:{},high:legacy?Number(localStorage.getItem('calculadorasem.lastTicket'))||0:0},0,legacy)
    }
    sessionStorage.setItem(sessionId,JSON.stringify({user:name,key,epoch:localStorage.getItem(epoch(name))}))
@@ -1102,8 +1209,6 @@ register.onclick=async()=>{
  const order={total,previous,root:active?.root||null,plan:snapshot()}
  const move={order,...info,grain:item.grain,name:item.name,treated:item.treated,g:-g}
  if(byBag){move.bags=g/gramsPerBag;move.gramsPerBag=gramsPerBag}
- const prompt=(!active&&g>target()?'El retiro supera el cálculo. La orden será de '+kgText(g)+'.\n':'')+'Saldo posterior: '+kgText(previous-g)+'\n'
- if(!confirm(prompt+'¿Descontar '+Inventory.kg(g)+' de '+Inventory.label(item)+'?\n'+info.farm+' · Lote '+info.lot+' · '+info.contractor))return
  recording=true
  register.disabled=true
  try{
@@ -1148,7 +1253,7 @@ if(Account.user){
  el('profileButton').title='Perfil · '+Account.user
  const fields={farm:'Campos o estancias',lot:'Lotes',contractor:'Contratistas',operator:'Tolveros',sender:'Despachantes'}
  const profile=el('profileDialog')
- const editors={}
+ const editors={},menus={}
  for(const [id,title] of Object.entries(fields)){
   const label=document.createElement('label'),input=document.createElement('textarea')
   label.textContent=title
@@ -1159,21 +1264,17 @@ if(Account.user){
   editors[id]=input
   label.append(input)
   el('presets').append(label)
-  const options=document.createElement('datalist')
-  options.id='choices-'+id
-  el(id).setAttribute('list',options.id)
-  document.body.append(options)
+  menus[id]=suggestionMenu(el(id))
  }
  let saved={}
  function suggest(){
   for(const id of Object.keys(fields)){
-   const options=el('choices-'+id)
    const names=(saved[id]||[]).flatMap(name=>{
     if(id!=='lot'||!name.includes('|'))return [name]
     const [farm,lot]=name.split('|').map(v=>v.trim())
     return farm.toLowerCase()===el('farm').value.trim().toLowerCase()?[lot]:[]
    })
-   options.replaceChildren(...[...new Set(names)].map(name=>new Option(name,name)))
+   menus[id](names)
   }
  }
  async function refreshProfile(){

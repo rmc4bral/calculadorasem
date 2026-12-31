@@ -91,7 +91,7 @@ const Account=(()=>{
  dialog.setAttribute('aria-labelledby','authTitle')
  dialog.innerHTML=`<form id="authForm">
  <div class="authTitle"><h2 id="authTitle">Ingresar</h2><button type="button" id="closeAuth" aria-label="Cerrar">×</button></div>
- <p>Acceso al stock y los despachos de este navegador.</p>
+ <p id="authNote">Acceso al stock y los despachos de este navegador.</p>
  <label>Usuario<input id="username" autocomplete="username" required maxlength="40" pattern="[A-Za-z0-9._\\-]{3,40}" title="Usá de 3 a 40 letras, números, puntos, guiones o guiones bajos"></label>
  <label>Contraseña<input id="password" type="password" autocomplete="current-password" required></label>
  <label id="repeatLabel" hidden>Repetí la contraseña<input id="repeat" type="password" autocomplete="new-password"></label>
@@ -105,6 +105,7 @@ const Account=(()=>{
   const login=mode==='login',setup=mode==='setup'
   by('authTitle').textContent=login?'Ingresar':setup?'Elegí tu nueva contraseña':'Crear cuenta'
   by('submitAuth').textContent=login?'Ingresar':setup?'Activar cuenta':'Crear cuenta'
+  by('authNote').textContent=setup?'Al activar la cuenta, se incorporarán y cifrarán tus registros anteriores de este navegador.':'Acceso al stock y los despachos de este navegador.'
   by('username').readOnly=setup
   by('repeatLabel').hidden=login
   by('repeat').required=!login
@@ -143,7 +144,6 @@ const Account=(()=>{
     key=await derive(pass,salt)
     const legacy=action==='setup'
     const moves=legacy?await read(name,true):[]
-    if(moves.length&&!confirm('Se encontraron '+moves.length+' registros anteriores en este navegador. ¿Trasladarlos a la cuenta '+name+' y protegerlos con la nueva contraseña?'))return
     await commit(name,key,salt,{moves,profile:{},high:legacy?Number(localStorage.getItem('calculadorasem.lastTicket'))||0:0},0,legacy)
    }
    sessionStorage.setItem(sessionId,JSON.stringify({user:name,key,epoch:localStorage.getItem(epoch(name))}))

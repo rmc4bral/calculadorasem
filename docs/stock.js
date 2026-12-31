@@ -7,9 +7,10 @@ const show=(message,error=false)=>{
 }
 const make=(tag,txt='')=>{const node=document.createElement(tag);node.textContent=txt;return node}
 for(const grain of grains)get('grain').add(new Option(grain,grain))
+const setNames=suggestionMenu(get('name'))
 function suggestions(){
  const names=new Set([...items.values()].filter(r=>r.grain===get('grain').value).map(r=>r.name))
- get('names').replaceChildren(...Array.from(names,n=>new Option(n,n)))
+ setNames(names)
 }
 get('grain').onchange=suggestions
 function treatmentChoice(initial){
@@ -170,7 +171,6 @@ get('file').onchange=async e=>{
  try{
   const data=JSON.parse(await file.text())
   if(data.version!==1||!Array.isArray(data.moves))throw Error('Formato desconocido.')
-  if(!confirm('¿Incorporar los movimientos del respaldo? Se conservarán los registros actuales y se omitirán duplicados por ID.'))return
   const count=await Inventory.merge(data.moves)
   show('Movimientos incorporados · '+count)
   await refresh()
@@ -395,7 +395,6 @@ get('conversion').onsubmit=async e=>{
  if(convert.disabled||busy)return
  const r=items.get(source.value),g=grams(amount.value)
  if(!r||!g||g>r.g)return
- if(!confirm('¿Convertir '+kg(g)+' de '+r.grain+' · '+r.name+' de cruda a inoculada?'))return
  busy=true
  source.disabled=true
  preview()

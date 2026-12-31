@@ -507,8 +507,6 @@ register.onclick=async()=>{
  const order={total,previous,root:active?.root||null,plan:snapshot()}
  const move={order,...info,grain:item.grain,name:item.name,treated:item.treated,g:-g}
  if(byBag){move.bags=g/gramsPerBag;move.gramsPerBag=gramsPerBag}
- const prompt=(!active&&g>target()?'El retiro supera el cálculo. La orden será de '+kgText(g)+'.\n':'')+'Saldo posterior: '+kgText(previous-g)+'\n'
- if(!confirm(prompt+'¿Descontar '+Inventory.kg(g)+' de '+Inventory.label(item)+'?\n'+info.farm+' · Lote '+info.lot+' · '+info.contractor))return
  recording=true
  register.disabled=true
  try{
@@ -553,7 +551,7 @@ if(Account.user){
  el('profileButton').title='Perfil · '+Account.user
  const fields={farm:'Campos o estancias',lot:'Lotes',contractor:'Contratistas',operator:'Tolveros',sender:'Despachantes'}
  const profile=el('profileDialog')
- const editors={}
+ const editors={},menus={}
  for(const [id,title] of Object.entries(fields)){
   const label=document.createElement('label'),input=document.createElement('textarea')
   label.textContent=title
@@ -564,21 +562,17 @@ if(Account.user){
   editors[id]=input
   label.append(input)
   el('presets').append(label)
-  const options=document.createElement('datalist')
-  options.id='choices-'+id
-  el(id).setAttribute('list',options.id)
-  document.body.append(options)
+  menus[id]=suggestionMenu(el(id))
  }
  let saved={}
  function suggest(){
   for(const id of Object.keys(fields)){
-   const options=el('choices-'+id)
    const names=(saved[id]||[]).flatMap(name=>{
     if(id!=='lot'||!name.includes('|'))return [name]
     const [farm,lot]=name.split('|').map(v=>v.trim())
     return farm.toLowerCase()===el('farm').value.trim().toLowerCase()?[lot]:[]
    })
-   options.replaceChildren(...[...new Set(names)].map(name=>new Option(name,name)))
+   menus[id](names)
   }
  }
  async function refreshProfile(){
