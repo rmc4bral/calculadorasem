@@ -150,7 +150,8 @@ if(location.hostname==='semia.acopia.app'){
  header h1{flex:none;letter-spacing:0}
  .brand{display:block;height:clamp(44px,min(3.75vw,6vh),55px);width:auto;overflow:visible;fill:var(--accent)}
  .brand text{font:700 40px "articulat-cf","Articulat CF",Arial,sans-serif}
- .brand text:last-child{font:500 12.1px Arial,sans-serif;fill:var(--sub)}
+ .brand text:first-of-type{stroke:var(--accent);stroke-width:.9px;stroke-linejoin:round}
+ .brand text:last-child{font:500 9.55px Arial,sans-serif;fill:var(--sub)}
  body.signed .brand{height:clamp(38px,5.7vh,52px)}
  @media(max-height:690px),(max-width:360px){header h1 .brand{height:39px}}
  header button,#stockLink{padding:0;width:35px;height:35px}
@@ -329,9 +330,9 @@ if(location.hostname==='semia.acopia.app'){
 <main><header>
 <h1 aria-label="semia · Gestión de Semillas">
 <svg class="brand" viewBox="0 0 134.72 44" aria-hidden="true">
- <svg width="19.81" height="44" viewBox="451 269 298 662"><path fill-rule="evenodd" d="M451 418a149 149 0 0 1 298 0v364a149 149 0 0 1-298 0ZM513 415c0-55 31-89 82-89 64 0 92 50 92 119v188L574 524c-34-34-61-79-61-109Zm174 370c0 55-31 89-82 89-64 0-92-50-92-119V567l113 109c34 34 61 79 61 109Z"/></svg>
+ <svg x="2" y="8" width="16.21" height="36" viewBox="451 269 298 662"><path fill-rule="evenodd" d="M451 418a149 149 0 0 1 298 0v364a149 149 0 0 1-298 0ZM513 415c0-55 31-89 82-89 64 0 92 50 92 119v188L574 524c-34-34-61-79-61-109Zm174 370c0 55-31 89-82 89-64 0-92-50-92-119V567l113 109c34 34 61 79 61 109Z"/></svg>
  <text x="27.4" y="30" textLength="109.36" lengthAdjust="spacing">semia</text>
- <text x="27.43" y="43.81" textLength="107.67" lengthAdjust="spacing">Gestión de Semillas</text>
+ <text x="27.43" y="43.81" textLength="107.67" lengthAdjust="spacing">GESTIÓN DE SEMILLAS</text>
 </svg>
 </h1>
 <a id="stockLink" href="./docs/stock.html" target="_blank" rel="opener" title="Stock de semillas (nueva pestaña)" aria-label="Stock de semillas (nueva pestaña)">

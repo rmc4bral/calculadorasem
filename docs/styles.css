@@ -12,7 +12,8 @@
  header h1{flex:none;letter-spacing:0}
  .brand{display:block;height:clamp(44px,min(3.75vw,6vh),55px);width:auto;overflow:visible;fill:var(--accent)}
  .brand text{font:700 40px "articulat-cf","Articulat CF",Arial,sans-serif}
- .brand text:last-child{font:500 12.1px Arial,sans-serif;fill:var(--sub)}
+ .brand text:first-of-type{stroke:var(--accent);stroke-width:.9px;stroke-linejoin:round}
+ .brand text:last-child{font:500 9.55px Arial,sans-serif;fill:var(--sub)}
  body.signed .brand{height:clamp(38px,5.7vh,52px)}
  @media(max-height:690px),(max-width:360px){header h1 .brand{height:39px}}
  header button,#stockLink{padding:0;width:35px;height:35px}
