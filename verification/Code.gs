@@ -26,7 +26,7 @@ function doPost(e) {
       cache.put(globalKey,String(total+1),3600)
       MailApp.sendEmail(email,'Código de verificación de Calculadora de siembra',
         'Tu código es '+value+'. Vence en 10 minutos. No lo compartas. Si no solicitaste el registro, ignorá este mensaje.',
-        {name:'Calculadora de siembra · rodma.dev'})
+        {name:'Calculadora de siembra · Acopia'})
       cache.put(key,JSON.stringify({id:challenge,value,until:now+600000,tries:5}),600)
       return reply({ok:true,id:challenge})
     }
