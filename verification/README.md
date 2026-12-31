@@ -1,4 +1,6 @@
-# Envío de códigos de registro
+# Verificación por correo · integración en pausa
+
+La versión actual registra el correo sin verificar y activa la cuenta local al resolver un CAPTCHA. No utiliza este servicio. El ejemplo de Apps Script queda archivado hasta definir el dominio y el remitente. Las instrucciones siguientes corresponden a la versión anterior con verificación por correo y requieren volver a integrar el cliente de envío.
 
 La web pública de GitHub Pages llama a un servicio de Google Apps Script para verificar el correo al crear una cuenta local. El servicio no recibe la contraseña y no autentica el acceso a una base de datos remota.
 

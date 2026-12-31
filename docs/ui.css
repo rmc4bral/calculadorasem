@@ -66,12 +66,18 @@
 }
 @media print{.suggestionMenu{display:none!important}}
 @media screen{
- #auth .authCheck{display:flex;align-items:flex-start;gap:9px;cursor:pointer}
+ #auth .authCheck{display:flex;align-items:flex-start;justify-content:flex-start;gap:9px;cursor:pointer}
  #auth .authCheck input{flex:none;width:16px;height:16px;margin:1px 0 0;padding:0;accent-color:var(--accent)}
  #auth .authCheck small{font-size:12px}
  #auth a,.siteFoot a,.legal a{color:var(--accent);text-underline-offset:3px}
- #auth #emailCode{letter-spacing:.28em;text-transform:uppercase}
- #auth #emailCode::placeholder{letter-spacing:normal;text-transform:none}
+ #auth .humanRow{display:grid;grid-template-columns:minmax(0,1.3fr) 34px minmax(0,1fr);gap:6px;align-items:center;margin-top:5px}
+ #auth .humanRow canvas,#sumQuestion{width:100%;height:40px;border:1px solid var(--edge);border-radius:4px}
+ #sumQuestion{text-align:center;font-size:16px;background:#e4efeb;line-height:38px}
+ #auth #humanAnswer{margin:0;height:40px}
+ #auth #renew{padding:0;height:40px}
+ #auth #alternate{color:var(--accent);padding:0;min-height:23px;font-size:12px;background:none;border:0;box-shadow:none}
+ #auth #alternate:hover{text-decoration:underline}
+ #auth:has(#humanCheck:not([hidden])) form{gap:8px;padding:18px 22px}
  #auth #authNote{overflow-wrap:anywhere}
  #auth form{gap:11px}
  .siteFoot{display:flex;gap:10px 20px;align-items:center;justify-content:center;flex-wrap:wrap;color:var(--sub);font-size:12px;margin:15px auto;padding:6px 0 12px}

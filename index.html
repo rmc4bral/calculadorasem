@@ -72,12 +72,18 @@
 }
 @media print{.suggestionMenu{display:none!important}}
 @media screen{
- #auth .authCheck{display:flex;align-items:flex-start;gap:9px;cursor:pointer}
+ #auth .authCheck{display:flex;align-items:flex-start;justify-content:flex-start;gap:9px;cursor:pointer}
  #auth .authCheck input{flex:none;width:16px;height:16px;margin:1px 0 0;padding:0;accent-color:var(--accent)}
  #auth .authCheck small{font-size:12px}
  #auth a,.siteFoot a,.legal a{color:var(--accent);text-underline-offset:3px}
- #auth #emailCode{letter-spacing:.28em;text-transform:uppercase}
- #auth #emailCode::placeholder{letter-spacing:normal;text-transform:none}
+ #auth .humanRow{display:grid;grid-template-columns:minmax(0,1.3fr) 34px minmax(0,1fr);gap:6px;align-items:center;margin-top:5px}
+ #auth .humanRow canvas,#sumQuestion{width:100%;height:40px;border:1px solid var(--edge);border-radius:4px}
+ #sumQuestion{text-align:center;font-size:16px;background:#e4efeb;line-height:38px}
+ #auth #humanAnswer{margin:0;height:40px}
+ #auth #renew{padding:0;height:40px}
+ #auth #alternate{color:var(--accent);padding:0;min-height:23px;font-size:12px;background:none;border:0;box-shadow:none}
+ #auth #alternate:hover{text-decoration:underline}
+ #auth:has(#humanCheck:not([hidden])) form{gap:8px;padding:18px 22px}
  #auth #authNote{overflow-wrap:anywhere}
  #auth form{gap:11px}
  .siteFoot{display:flex;gap:10px 20px;align-items:center;justify-content:center;flex-wrap:wrap;color:var(--sub);font-size:12px;margin:15px auto;padding:6px 0 12px}
@@ -276,7 +282,7 @@
  }
 }
 </style>
-<meta name="verification-endpoint" content="">
+
 </head>
 <body>
 <main><header><svg width="43" height="43" viewBox="0 0 44 44" fill="#236142"><path d="M20 39V25Q19 8 41 5Q41 23 24 25V39M20 31Q1 30 2 13Q19 14 20 31"/></svg><h1>Calculadora de siembra</h1>
@@ -593,49 +599,79 @@ const Account=(()=>{
  <label id="repeatLabel" hidden>Repetí la contraseña<input id="repeat" type="password" autocomplete="new-password"></label>
  <label class="authCheck" id="acceptLabel" hidden><input type="checkbox" id="acceptTerms" disabled><span>Acepto los <a href="./docs/terminos.html" target="_blank" rel="noopener">términos y condiciones</a>.</span></label>
  <label class="authCheck"><input type="checkbox" id="remember"><span>Mantener sesión iniciada <small>30 días. Usá esta opción solo en un equipo propio.</small></span></label>
- <label id="codeLabel" hidden>Código de verificación<input id="emailCode" autocomplete="one-time-code" pattern="[A-Za-z0-9]{6}" maxlength="6" placeholder="6 letras o números" disabled></label>
- <button type="button" id="resend" hidden>Reenviar código</button>
+ <div id="humanCheck" hidden>
+  <label for="humanAnswer" id="humanLabel">Ingresá los 5 números de la imagen</label>
+  <div class="humanRow">
+   <canvas id="digits" width="280" height="80" role="img" aria-label="Desafío numérico. Podés elegir una suma en su lugar."></canvas>
+   <span id="sumQuestion" aria-live="polite" hidden></span>
+   <button id="renew" type="button" title="Cambiar desafío" aria-label="Cambiar desafío"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 7M20 4v7h-7"/></svg></button>
+   <input id="humanAnswer" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="Respuesta" aria-describedby="sumQuestion" disabled>
+  </div>
+  <button type="button" id="alternate">Prefiero resolver una suma</button>
+ </div>
  <p id="authError" class="error" role="alert"></p>
  <button class="primary" id="submitAuth">Ingresar</button><button type="button" id="switchAuth">Crear cuenta</button>
  <small>Tu base se guarda en este navegador. Conservá una copia de respaldo. <a href="./docs/cookies.html" target="_blank" rel="noopener">Cookies y privacidad</a></small></form>`
  document.body.append(dialog)
- let mode='login',challenge=null
- const provider=document.querySelector('meta[name="verification-endpoint"]')?.content
- async function verifyMail(action,code=''){
-  if(!provider)throw Error('El envío de códigos todavía no está habilitado. Las cuentas existentes pueden ingresar.')
-  const response=await fetch(provider,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',
-   body:JSON.stringify({action,email:by('email').value.trim().toLowerCase(),code,id:challenge})})
-  if(!response.ok)throw Error('No se pudo conectar al servicio de verificación.')
-  const reply=await response.json()
-  if(reply.ok!==true)throw Error(reply.error||'Código incorrecto o vencido.')
-  return reply
+ let mode='login',answer='',expires=0,math=false
+ const pick=n=>Math.floor(random(1)[0]*n/256)
+ function renew(){
+  const input=by('humanAnswer'),canvas=by('digits'),question=by('sumQuestion')
+  input.value=''
+  expires=Date.now()+300000
+  canvas.hidden=math
+  question.hidden=!math
+  question.textContent=''
+  by('alternate').textContent=math?'Prefiero usar la imagen':'Prefiero resolver una suma'
+  by('humanLabel').textContent=math?'Ingresá el resultado de la suma':'Ingresá los 5 números de la imagen'
+  if(math){
+   const a=10+pick(31),b=2+pick(9)
+   question.textContent=a+' + '+b+' = ?'
+   answer=String(a+b)
+   return
+  }
+  answer=Array.from({length:5},()=>pick(10)).join('')
+  const ctx=canvas.getContext('2d')
+  ctx.fillStyle='#e4efeb'
+  ctx.fillRect(0,0,280,80)
+  ctx.strokeStyle='#b0cec3'
+  ctx.lineWidth=2
+  for(let i=0;i<5;i++){
+   ctx.beginPath()
+   ctx.moveTo(0,pick(80))
+   ctx.quadraticCurveTo(140,pick(90),280,pick(80))
+   ctx.stroke()
+  }
+  ctx.font='bold 50px monospace'
+  ctx.textAlign='center'
+  ctx.fillStyle='#174c40'
+  for(let i=0;i<5;i++){
+   ctx.save()
+   ctx.translate(36+52*i,55+pick(10)-5)
+   ctx.rotate((pick(21)-10)/45)
+   ctx.fillText(answer[i],0,0)
+   ctx.restore()
+  }
  }
- async function requestCode(){
-  const reply=await verifyMail('send')
-  if(!reply.id)throw Error('No se pudo enviar el código.')
-  challenge=reply.id
-  by('codeLabel').hidden=by('emailCode').disabled=by('resend').hidden=false
-  by('emailCode').required=true
-  by('emailCode').value=''
-  by('email').readOnly=by('username').readOnly=true
-  by('submitAuth').textContent='Verificar y crear cuenta'
-  by('authNote').textContent='Enviamos un código a '+by('email').value+'. Vence en 10 minutos.'
-  by('emailCode').focus()
- }
- by('resend').onclick=async()=>{
-  by('resend').disabled=by('submitAuth').disabled=by('switchAuth').disabled=true
-  by('authError').textContent=''
-  try{await requestCode()}catch(err){by('authError').textContent=err.message}
-  finally{by('resend').disabled=by('submitAuth').disabled=by('switchAuth').disabled=false}
+ by('renew').onclick=()=>{by('authError').textContent='';renew();by('humanAnswer').focus()}
+ by('alternate').onclick=()=>{math=!math;by('renew').click()}
+ function validateHuman(){
+  const expired=Date.now()>=expires
+  if(expired||!answer||by('humanAnswer').value.trim()!==answer){
+   by('renew').click()
+   throw Error(expired?'El desafío venció. Resolvé el nuevo.':'Respuesta incorrecta. Probá con el nuevo desafío.')
+  }
+  answer=''
  }
  function switchMode(next){
   mode=next
-  challenge=null
+  answer=''
+  math=false
   const register=mode==='register'
-  by('codeLabel').hidden=by('emailCode').disabled=by('resend').hidden=true
-  by('emailCode').required=false
-  by('email').readOnly=false
-  by('email').value=by('emailCode').value=''
+  by('humanCheck').hidden=by('humanAnswer').disabled=!register
+  by('humanAnswer').required=register
+  if(register)renew()
+  by('email').value=''
   by('emailLabel').hidden=by('email').disabled=!register
   by('email').required=register
   by('acceptLabel').hidden=by('acceptTerms').disabled=mode==='login'
@@ -643,7 +679,7 @@ const Account=(()=>{
   by('acceptTerms').checked=false
   const login=mode==='login',setup=mode==='setup'
   by('authTitle').textContent=login?'Ingresar':setup?'Elegí tu nueva contraseña':'Crear cuenta'
-  by('submitAuth').textContent=login?'Ingresar':setup?'Activar cuenta':'Enviar código'
+  by('submitAuth').textContent=login?'Ingresar':setup?'Activar cuenta':'Crear cuenta'
   by('authNote').textContent=setup?'Al activar la cuenta, se incorporarán y cifrarán tus registros anteriores de este navegador.':'Acceso al stock y los despachos de este navegador.'
   by('username').readOnly=setup
   by('repeatLabel').hidden=login
@@ -653,8 +689,7 @@ const Account=(()=>{
   by('password').placeholder=login?'':'Mínimo 10 caracteres'
   by('password').value=by('repeat').value=by('authError').textContent=''
   by('switchAuth').textContent=login?'Crear cuenta':'Volver al ingreso'
-  by('submitAuth').disabled=register&&!provider
-  if(register&&!provider)by('authNote').textContent='Registro temporalmente inactivo. Falta habilitar el envío del código por correo.'
+  if(register)by('authNote').textContent='Tu cuenta se activa en este navegador. Por ahora no enviamos códigos por correo.'
   if(setup)by('password').focus()
  }
  by('switchAuth').onclick=()=>switchMode(mode==='login'?'register':'login')
@@ -664,7 +699,7 @@ const Account=(()=>{
   e.preventDefault()
   const name=by('username').value.toLowerCase(),pass=by('password').value,action=mode
   const submit=by('submitAuth')
-  submit.disabled=by('switchAuth').disabled=by('resend').disabled=true
+  submit.disabled=by('switchAuth').disabled=true
   by('authError').textContent=''
   try{
    if(!crypto.subtle)throw Error('Para acceder a tu cuenta, abrí el sitio con HTTPS.')
@@ -684,12 +719,11 @@ const Account=(()=>{
     if(!by('acceptTerms').checked)throw Error('Aceptá los términos para continuar.')
     const registration={termsVersion:'2026-12-31',acceptedAt:new Date().toISOString()}
     if(action==='register'){
-     if(!challenge){await requestCode();return}
-     const code=by('emailCode').value.trim().toUpperCase()
-     if(!/^[A-Z0-9]{6}$/.test(code))throw Error('Ingresá los 6 caracteres del código.')
-     await verifyMail('check',code)
-     registration.email=by('email').value.trim().toLowerCase()
-     registration.verifiedAt=new Date().toISOString()
+     const email=by('email').value.trim().toLowerCase()
+     if(!by('email').validity.valid||!/^\S+@[^@\s]+\.[^@\s]+$/.test(email))throw Error('Ingresá un correo electrónico válido.')
+     validateHuman()
+     registration.email=email
+     registration.verifiedAt=null
     }
     const salt=random(16)
     key=await derive(pass,salt)
@@ -700,8 +734,8 @@ const Account=(()=>{
    await start(name,key)
    window.dispatchEvent(new Event('seed-login'))
    location.reload()
-  }catch(err){by('authError').textContent=err.message}
-  finally{submit.disabled=by('switchAuth').disabled=by('resend').disabled=false}
+  }catch(err){if(mode==='register'&&!answer)renew();by('authError').textContent=err.message}
+  finally{submit.disabled=by('switchAuth').disabled=false}
  }
  if(!user){
   if(stock||location.search.includes('hoja='))dialog.showModal()
