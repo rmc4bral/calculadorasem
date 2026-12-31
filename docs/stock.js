@@ -287,6 +287,7 @@ function review(remove){
  get('heading').textContent=(remove?'Borrar ':'Editar ')+count
  get('explanation').textContent=remove?'Revisá la lista antes de confirmar. Al borrar ingresos se restan los kg y al borrar despachos se devuelven al stock. Borrar una conversión devuelve los kg al stock crudo.':'Corregí los datos de cada fila. Ingresá los kg totales con coma decimal. El stock se recalculará al guardar todos los cambios.'
  get('changes').replaceChildren(...before.map(editor))
+ get('changes').querySelectorAll('select').forEach(suggestionMenu)
  get('problem').textContent=''
  get('apply').textContent=remove?'Confirmar borrado':'Guardar cambios'
  get('apply').classList.toggle('danger',remove)
