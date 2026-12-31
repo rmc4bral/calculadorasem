@@ -1,6 +1,6 @@
 <!doctype html><html lang="es-AR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stock de semillas</title><link rel="stylesheet" href="ui.css?v=1"><link rel="stylesheet" href="stock.css?v=10"></head>
+<title>Stock de semillas</title><link rel="stylesheet" href="ui.css?v=1"><link rel="stylesheet" href="stock.css?v=11"></head>
 <body><main>
 <header><div><h1>Stock de semillas</h1></div>
 <div class="tools"><button id="backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Guardar respaldo</button><button id="restore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7M12 7v6l3 2"/></svg>Restaurar</button><input hidden type="file" id="file" accept=".json,application/json"></div></header>
@@ -21,8 +21,8 @@
   </div>
  </div>
 </template>
-<button class="primary" id="add">Registrar ingreso</button>
-<output id="notice" role="status"></output></form>
+<output id="notice" role="status"></output>
+<button class="primary" id="add">Registrar ingreso</button></form>
 <form id="conversion">
 <h2>Conversión</h2>
 <label>Variedad cruda<select id="raw" required></select></label>
@@ -30,8 +30,8 @@
 <label for="convertKg">Kg a inocular</label>
 <div class="convertInput"><input id="convertKg" inputmode="decimal" placeholder="Ej. 5.000" required><button type="button" id="useAll">Usar todo</button></div>
 <div id="projection" aria-live="polite"><span>Cruda <b id="leftRaw">—</b></span><span>Inoculada <b id="newTreated">—</b></span></div>
-<button class="primary" id="convert">Convertir a inoculada</button>
 <output id="conversionStatus" role="status"></output>
+<button class="primary" id="convert">Convertir a inoculada</button>
 </form>
 <section><div class="title"><h2>Stock actual</h2><select id="stockTreatment" aria-label="Filtrar stock por inoculación"><option value="">Todas</option><option value="yes">Inoculadas</option><option value="no">Crudas</option></select><strong id="total" aria-live="polite">—</strong></div>
 <div id="legend"></div>

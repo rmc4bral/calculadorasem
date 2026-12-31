@@ -10,7 +10,6 @@ form label,.pair{margin-top:12px}
 label input,label select,.options{margin-top:5px}
 .pair{align-items:end}
 .primary{width:100%;margin-top:14px}
-#notice:not(:empty){display:block;margin-top:6px;font-size:12px}
 #total{font-size:22px;line-height:1;letter-spacing:-.035em;color:var(--accent);font-weight:600}
 #legend{display:flex;gap:18px;margin:9px 0;padding-top:8px;border-top:1px solid var(--line);font-size:12px}
 #legend span{display:flex;gap:6px;align-items:center}
@@ -101,18 +100,18 @@ dialog{width:min(850px,95vw);padding:0;max-height:92dvh}
  .top section{grid-column:1/-1}
 }
 .top form{display:flex;flex-direction:column}
-.top form .primary{margin-top:auto}
-#entry .pair{margin-bottom:14px}
+.top form .primary{margin-top:6px}
+#entry .pair{margin-bottom:6px}
 .available,.convertInput,#projection{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .available{margin:7px 0 0;font-size:12px;color:var(--sub);flex-wrap:wrap}
 #availableRaw{color:var(--accent);font-size:15px}
 .convertInput{margin-top:5px}
 .convertInput button{white-space:nowrap;height:36px}
-#projection{margin:12px 0;padding:9px 0;border-block:1px solid var(--line);color:var(--sub);font-size:12px}
+#projection{margin:12px 0 6px;padding:9px 0;border-block:1px solid var(--line);color:var(--sub);font-size:12px}
 #projection span{min-width:0;overflow-wrap:anywhere}
 #projection b{display:block;color:var(--ink);margin-top:3px;font-size:14px}
 #projection span:last-child{text-align:right}
-#conversionStatus:not(:empty){margin-top:6px;font-size:12px}
+.top form output{display:flex;align-items:flex-end;margin-top:auto;min-height:2.5em;font-size:12px;line-height:1.25;overflow-wrap:anywhere}
 .conversion{color:#245ca2;font-weight:600}
 @media(min-width:1100px) and (max-width:1320px){
  .top .pair{gap:6px}
