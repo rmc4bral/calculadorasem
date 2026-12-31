@@ -65,7 +65,7 @@ let surplus=bags*capacity-total
 let balance=surplus<=Number.EPSILON*total*4?'Sin sobrante':surplus<0.005?'Sobrante menor a 0,01 kg':'Sobrante de '+fmt(surplus)+' kg'
 el('dispatch').textContent=valid?(automatic&&Number.isInteger(capacity*10)?autoWeight(capacity):fmt(capacity,3))+' kg c/u · '+fmt(bags*capacity,3)+' kg a despachar · '+balance:''
 for(let [id,v,dec,unit] of [['t',K*A,2,''],['h',H,0,''],['m',M,4,''],['k',K,2,' kg/ha'],['e',100/M,2,' cm'],['n',H*A,0,'']])el(id).textContent=fmt(v,dec)+unit
-el('msg').textContent=document.querySelector('form:first-of-type input:invalid')?'Ingresá valores mayores que cero. Usá coma para los decimales.':''
+el('msg').textContent=document.querySelector('#sowing input:invalid')?'Ingresá valores mayores que cero. Usá coma para los decimales.':''
 }
 function select(i,v){
 mode=i;exact=v>0&&isFinite(v)?v:null
@@ -76,7 +76,7 @@ el('d').setCustomValidity('')
 calc()
 }
 buttons.forEach((b,i)=>b.onclick=()=>{if(i!==mode)select(i,i?M:H)})
-document.querySelectorAll('form:first-of-type input').forEach(f=>{f.onfocus=()=>f.select();f.oninput=()=>{if(f.id==='d')exact=null;if(f.id==='b')automatic=false;calc()}})
+document.querySelectorAll('#sowing input').forEach(f=>{f.onfocus=()=>f.select();f.oninput=()=>{if(f.id==='d')exact=null;if(f.id==='b')automatic=false;calc()}})
 let values={rate:'42',pms:'170'}
 function showWeight(){
 weightButtons.forEach(button=>button.setAttribute('aria-pressed',button.dataset.method===method))
@@ -126,7 +126,7 @@ el('copyQty').onclick=()=>{
 }
 function readyToPrint(){
  preparePrint()
- for(const form of document.forms){
+ for(const form of [el('sowing'),el('delivery')]){
   if(!form.reportValidity())return false
  }
  return true
@@ -150,6 +150,7 @@ el('printTicket').addEventListener('click',()=>{
 calc()
 // Un único diseño A4 para la impresión, la reimpresión y el PDF.
 function preparePrint(){
+ if(!Account.user)return
  calc()
  const page=el('receipt')
  page.replaceChildren()
@@ -313,7 +314,7 @@ let requested=new URLSearchParams(location.search).get('hoja')
 function reprintSheet(move){
  const url=new URL(location.href)
  url.search='?hoja='+move.order.no+'&imprimir=1'
- window.open(url.href,'_blank','noopener')
+ window.open(url.href,'_blank')
 }
 function chooseSheet(group){
  if(group.moves.length===1)return reprintSheet(group.moves[0])
@@ -328,13 +329,27 @@ function chooseSheet(group){
  }))
  el('sheets').showModal()
 }
+const dayOf=date=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')
+let orderPage=1,followToday=true
 function renderOrders(){
- const list=[...groups.values()].filter(o=>o.left>0).sort((a,b)=>b.root-a.root)
- el('pending').hidden=!list.length
+ if(followToday)el('pendingDay').value=dayOf(new Date())
+ const day=el('pendingDay').value
+ const list=[...groups.values()].filter(o=>o.left>0&&o.moves.some(r=>dayOf(new Date(r.at))===day)).sort((a,b)=>b.root-a.root)
+ const size=Number(el('limit').value),pages=Math.max(1,Math.ceil(list.length/size))
+ orderPage=Math.min(pages,Math.max(1,orderPage))
+ el('pending').hidden=false
+ el('pageInfo').textContent=list.length+(list.length===1?' pendiente':' pendientes')+' · Página '+orderPage+' de '+pages
+ el('prev').disabled=orderPage===1
+ el('next').disabled=orderPage===pages
  el('pendingSum').textContent=kgText(list.reduce((sum,o)=>sum+o.left,0))+' por retirar'
  const body=el('pendingRows')
  body.replaceChildren()
- for(const group of list){
+ if(!list.length){
+  const empty=body.insertRow().insertCell()
+  empty.colSpan=8
+  empty.textContent='No hay órdenes pendientes con retiros en esta fecha.'
+ }
+ for(const group of list.slice((orderPage-1)*size,orderPage*size)){
   const r=group.moves.at(-1)
   const tr=body.insertRow()
   const cells=[num(group.root),r.farm+' / '+r.lot,r.contractor,Inventory.label(r),kgText(group.total),kgText(group.total-group.left),kgText(group.left)]
@@ -508,4 +523,95 @@ register.onclick=async()=>{
  }catch(e){feedback(e.message,true)}
  finally{recording=false;register.disabled=false}
 }
-Inventory.watch(loadStock)
+window.addEventListener('seed-login',()=>{
+ sessionStorage.setItem('calculadorasem.plan',JSON.stringify({...snapshot(),values}))
+})
+if(Account.user){
+ const rawPlan=sessionStorage.getItem('calculadorasem.plan')
+ sessionStorage.removeItem('calculadorasem.plan')
+ if(rawPlan&&!requested){
+  const plan=JSON.parse(rawPlan)
+  method=plan.method
+  values=plan.values
+  automatic=plan.automatic
+  showWeight()
+  for(const id of ['s','a','b','d'])el(id).value=plan[id]
+  select(plan.mode,plan.exact)
+  el('d').value=plan.d
+  calc()
+ }
+ el('prev').onclick=()=>{orderPage--;renderOrders()}
+ el('next').onclick=()=>{orderPage++;renderOrders()}
+ el('limit').onchange=()=>{orderPage=1;renderOrders()}
+ el('pendingDay').onchange=()=>{orderPage=1;followToday=!el('pendingDay').value;renderOrders()}
+ el('today').onclick=()=>{orderPage=1;followToday=true;renderOrders()}
+ setInterval(()=>{if(followToday&&el('pendingDay').value!==dayOf(new Date()))el('today').click()},30000)
+ Inventory.watch(loadStock)
+}
+
+if(Account.user){
+ el('profileButton').title='Perfil · '+Account.user
+ const fields={farm:'Campos o estancias',lot:'Lotes',contractor:'Contratistas',operator:'Tolveros',sender:'Despachantes'}
+ const profile=el('profileDialog')
+ const editors={}
+ for(const [id,title] of Object.entries(fields)){
+  const label=document.createElement('label'),input=document.createElement('textarea')
+  label.textContent=title
+  input.rows=3
+  input.maxLength=10000
+  input.id='preset-'+id
+  input.placeholder=id==='lot'?'Baguales | 4':'Una opción por línea'
+  editors[id]=input
+  label.append(input)
+  el('presets').append(label)
+  const options=document.createElement('datalist')
+  options.id='choices-'+id
+  el(id).setAttribute('list',options.id)
+  document.body.append(options)
+ }
+ let saved={}
+ function suggest(){
+  for(const id of Object.keys(fields)){
+   const options=el('choices-'+id)
+   const names=(saved[id]||[]).flatMap(name=>{
+    if(id!=='lot'||!name.includes('|'))return [name]
+    const [farm,lot]=name.split('|').map(v=>v.trim())
+    return farm.toLowerCase()===el('farm').value.trim().toLowerCase()?[lot]:[]
+   })
+   options.replaceChildren(...[...new Set(names)].map(name=>new Option(name,name)))
+  }
+ }
+ async function refreshProfile(){
+  saved=await Account.access(false,data=>data.profile)
+  suggest()
+ }
+ el('farm').addEventListener('input',suggest)
+ el('delivery').addEventListener('reset',()=>queueMicrotask(suggest))
+ el('profileTitle').textContent='Perfil · '+Account.user
+ el('profileButton').onclick=async()=>{
+  el('profileError').textContent=''
+  await refreshProfile()
+  for(const id of Object.keys(fields))editors[id].value=(saved[id]||[]).join('\n')
+  profile.showModal()
+ }
+ el('closeProfile').onclick=()=>profile.close()
+ el('profileForm').onsubmit=async e=>{
+  e.preventDefault()
+  try{
+   const next={}
+   for(const id of Object.keys(fields)){
+    next[id]=[...new Set(editors[id].value.split('\n').map(s=>s.trim()).filter(Boolean))]
+    for(const line of next[id]){
+     const parts=id==='lot'?line.split('|').map(s=>s.trim()):[line]
+     if(parts.length>2||parts.some(s=>!s)||parts.at(-1).length>el(id).maxLength)throw Error('Revisá la longitud o el formato en '+fields[id]+'.')
+     if(parts.length===2&&!next.farm.includes(parts[0]))next.farm.push(parts[0])
+    }
+   }
+   await Account.access(true,data=>{data.profile=next})
+   saved=next
+   suggest()
+   profile.close()
+  }catch(err){el('profileError').textContent=err.message}
+ }
+ refreshProfile().catch(err=>feedback(err.message,true))
+}

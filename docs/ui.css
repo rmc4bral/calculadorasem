@@ -29,3 +29,22 @@
  dialog::backdrop{background:#11242755;backdrop-filter:blur(4px)}
  .error,.warning,#msg{color:#ad3429}
 }
+@media screen{
+ #auth,#profileDialog{width:min(395px,94vw);padding:0;background:#f9fbfa;max-height:92dvh}
+ #auth form,#profileDialog form{display:grid;padding:24px;gap:14px;margin:0;box-shadow:none;background:none;border:0;backdrop-filter:none}
+ .authTitle{display:flex;align-items:center;justify-content:space-between;gap:12px}
+ .authTitle h2{font-size:22px;padding:0;border:0;margin:0}
+ .authTitle button{width:32px;padding:0;font-size:20px}
+ :is(#auth,#profileDialog) :is(label,small,p){display:block;margin:0;line-height:1.45}
+ :is(#auth,#profileDialog) :is(small,p:not(.error)){color:var(--sub)}
+ :is(#auth,#profileDialog) p:empty{display:none}
+ #auth input,#profileDialog textarea{margin-top:5px}
+ #auth .primary{margin:0;height:38px}
+ #switchAuth{background:transparent;border:0;color:var(--accent);min-height:22px}
+ #profileDialog{width:min(610px,94vw)}
+ #presets{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ #presets label:last-child{grid-column:1/-1}
+ #presets textarea{display:block;border-radius:4px;border:1px solid var(--edge);width:100%;resize:vertical;font:inherit;padding:8px;color:var(--ink)}
+ .tools a.icon{color:inherit;text-decoration:none;font-size:13px}
+ @media(max-width:520px){#presets{grid-template-columns:1fr}}
+}

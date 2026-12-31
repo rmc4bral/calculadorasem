@@ -35,6 +35,25 @@
  dialog::backdrop{background:#11242755;backdrop-filter:blur(4px)}
  .error,.warning,#msg{color:#ad3429}
 }
+@media screen{
+ #auth,#profileDialog{width:min(395px,94vw);padding:0;background:#f9fbfa;max-height:92dvh}
+ #auth form,#profileDialog form{display:grid;padding:24px;gap:14px;margin:0;box-shadow:none;background:none;border:0;backdrop-filter:none}
+ .authTitle{display:flex;align-items:center;justify-content:space-between;gap:12px}
+ .authTitle h2{font-size:22px;padding:0;border:0;margin:0}
+ .authTitle button{width:32px;padding:0;font-size:20px}
+ :is(#auth,#profileDialog) :is(label,small,p){display:block;margin:0;line-height:1.45}
+ :is(#auth,#profileDialog) :is(small,p:not(.error)){color:var(--sub)}
+ :is(#auth,#profileDialog) p:empty{display:none}
+ #auth input,#profileDialog textarea{margin-top:5px}
+ #auth .primary{margin:0;height:38px}
+ #switchAuth{background:transparent;border:0;color:var(--accent);min-height:22px}
+ #profileDialog{width:min(610px,94vw)}
+ #presets{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ #presets label:last-child{grid-column:1/-1}
+ #presets textarea{display:block;border-radius:4px;border:1px solid var(--edge);width:100%;resize:vertical;font:inherit;padding:8px;color:var(--ink)}
+ .tools a.icon{color:inherit;text-decoration:none;font-size:13px}
+ @media(max-width:520px){#presets{grid-template-columns:1fr}}
+}
 </style>
   <style>
 *{box-sizing:border-box}
@@ -180,16 +199,42 @@
  #choices button{justify-content:flex-start}
  @media(max-width:759px){.orderTools{width:100%}#pending td:last-child::before{display:none}}
 }
+@media screen{
+ body:not(.signed) :is(#delivery,#pending,#stockLink,#profileButton,#logout),body.signed #signIn{display:none!important}
+ body:not(.signed) main{max-width:1220px}
+ body:not(.signed) section{grid-template-columns:1fr 1.1fr}
+ #signIn{width:auto;padding:0 15px}
+ .pendingTitle,.pager{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+ .pendingTitle h2{margin-right:auto}
+ .pager{justify-content:flex-end;margin-top:10px;font-size:12px;color:var(--sub)}
+ .pager label,.pendingTitle label{margin:0;gap:6px}
+ .pager select,.pendingTitle input{width:auto;height:32px;padding:3px 7px}
+ .pager button{font-size:18px;min-height:30px}
+ #pending td[colspan]{text-align:center;color:var(--sub);padding:16px}
+ @media(max-width:759px){
+  header{flex-wrap:wrap;height:auto!important;padding:12px 0}
+  header h1{font-size:20px;flex:1 1 calc(100% - 44px)}
+  header>svg{width:26px}
+  #signIn,#logout{margin-left:auto}
+  .pendingTitle h2{width:100%}
+ }
+}
+@media print{
+ body:not(.signed) #receipt,#auth,#profileDialog{display:none!important}
+}
 </style>
 </head>
 <body>
 <main><header><svg width="43" height="43" viewBox="0 0 44 44" fill="#236142"><path d="M20 39V25Q19 8 41 5Q41 23 24 25V39M20 31Q1 30 2 13Q19 14 20 31"/></svg><h1>Calculadora de siembra</h1>
-<a id="stockLink" href="./docs/stock.html" target="_blank" rel="noopener" title="Stock de semillas (nueva pestaña)" aria-label="Stock de semillas (nueva pestaña)">
+<a id="stockLink" href="./docs/stock.html" target="_blank" rel="opener" title="Stock de semillas (nueva pestaña)" aria-label="Stock de semillas (nueva pestaña)">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/></svg></a>
 <button type="button" id="helpButton" title="Cómo se calcula" aria-label="Cómo se calcula" aria-haspopup="dialog" aria-controls="help" onclick="document.getElementById('help').showModal()">?</button>
 <button type="button" id="reset" title="Restablecer" aria-label="Restablecer">
 <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 10A8.7 8.7 0 1 0 19 17M20.5 4v6h-6"/></svg>
-</button></header>
+</button>
+<button class="primary" id="signIn">Ingresar</button>
+<button id="profileButton" title="Perfil" aria-label="Perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg></button>
+<button id="logout" title="Cerrar sesión" aria-label="Cerrar sesión"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 3H4v18h6M9 12h12m-5-5 5 5-5 5"/></svg></button></header>
 <section><form id="sowing" onsubmit="return false"><h2>Datos de siembra</h2>
 <nav id="density" aria-label="Unidad de densidad"><button type=button aria-pressed=true>Sem/Ha</button><button type=button aria-pressed=false>Sem/Mt</button></nav>
 <label for=d>Densidad de siembra</label><div class=field><input id=d inputmode=decimal value="247.000"><span id=u>sem/ha</span></div>
@@ -234,8 +279,10 @@
 </form>
 </section>
 <div id="pending" hidden>
-<div class="pendingTitle"><h2>Órdenes pendientes</h2><strong id="pendingSum"></strong></div>
+<div class="pendingTitle"><h2>Órdenes pendientes</h2><label>Día <input type="date" id="pendingDay"></label><button id="today">Hoy</button><strong id="pendingSum"></strong></div>
 <div class="orderScroll"><table><thead><tr><th>N° de orden</th><th>Campo / Lote</th><th>Contratista</th><th>Variedad</th><th>Total</th><th>Retirado</th><th>Pendiente</th><th></th></tr></thead><tbody id="pendingRows"></tbody></table></div>
+<div class="pager"><label>Filas <select id="limit"><option>10</option><option>25</option><option>50</option></select></label>
+<span id="pageInfo" aria-live="polite"></span><button id="prev" aria-label="Página anterior">‹</button><button id="next" aria-label="Página siguiente">›</button></div>
 </div>
 <svg id="receipt" xmlns="http://www.w3.org/2000/svg" width="595" height="842" viewBox="0 0 595 842" font-family="Arial, sans-serif" aria-label="Orden de despacho"></svg>
 <dialog id="sheets" aria-labelledby="sheetTitle">
@@ -244,6 +291,177 @@
 <button type="button" onclick="this.closest('dialog').close()">Cancelar</button>
 </dialog>
 <dialog id="help"><h2>Cómo se calcula</h2>Metros de surco por ha = 1.000.000 ÷ distancia entre surcos en cm.<br>Sem/ha = sem/m × metros de surco por ha.<br>Sem/m = sem/ha ÷ metros de surco por ha.<br>Con Kg/ha se usa la dosis ingresada directamente.<br>Con PMS se calcula la dosis en kg/ha = sem/ha × PMS en gramos ÷ 1.000.000.<br>Kg totales = kg/ha × superficie en ha.<br>En automático, se divide el total por 800 kg y se redondea hacia arriba para obtener la cantidad de bolsas. El peso se reparte por igual y se redondea hacia arriba a la décima de kilo (100 g).<br>Si las bolsas ya vienen cargadas, escribí su peso real. Se mantiene fijo hasta que pulses Auto. El despacho se calcula con bolsas completas. El total no incluye margen por pérdidas.<button type="button" onclick="this.closest('dialog').close()">Cerrar</button></dialog></main>
+<dialog id="profileDialog"><form id="profileForm">
+<div class="authTitle"><h2 id="profileTitle">Perfil</h2><button type="button" id="closeProfile" aria-label="Cerrar">×</button></div>
+<p>Escribí una opción por línea. Al despachar, podés elegir una sugerencia o escribir un dato nuevo.</p>
+<div id="presets"></div><small>Para asociar lotes a un campo, escribí una línea por lote. Ejemplo: Baguales | 4</small>
+<p id="profileError" role="alert" class="error"></p><button class="primary">Guardar perfil</button></form></dialog>
+<script>
+// Las cuentas y las claves de sesión se limitan a este navegador.
+const Account=(()=>{
+ const sessionId='calculadorasem.session',admin='rmaldonado'
+ const by=id=>document.getElementById(id)
+ const enc=new TextEncoder()
+ const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+ const encode=b=>btoa(String.fromCharCode(...new Uint8Array(b)))
+ const random=n=>crypto.getRandomValues(new Uint8Array(n))
+ const epoch=user=>'calculadorasem.logout.'+user
+ let session
+ try{session=JSON.parse(sessionStorage.getItem(sessionId))}catch{}
+ function valid(){return session&&session.epoch===localStorage.getItem(epoch(session.user))}
+ if(!valid())session=null
+ const user=session?.user
+ let dbPromise
+ function open(){
+  if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
+   const req=indexedDB.open('calculadorasem.stock',2)
+   req.onupgradeneeded=()=>{
+    const db=req.result
+    if(!db.objectStoreNames.contains('moves'))db.createObjectStore('moves',{keyPath:'id'})
+    db.createObjectStore('accounts')
+   }
+   req.onblocked=()=>by('authError').textContent='Cerrá las pestañas anteriores de Stock y la calculadora para actualizar la base.'
+   req.onerror=()=>reject(req.error)
+   req.onsuccess=()=>{req.result.onversionchange=()=>req.result.close();resolve(req.result)}
+  })
+  return dbPromise
+ }
+ async function read(name,legacy=false){
+  const db=await open()
+  return new Promise((resolve,reject)=>{
+   const store=db.transaction(legacy?'moves':'accounts').objectStore(legacy?'moves':'accounts')
+   const request=legacy?store.getAll():store.get(name)
+   request.onsuccess=()=>resolve(request.result)
+   request.onerror=()=>reject(request.error)
+  })
+ }
+ async function derive(password,salt){
+  const secret=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits'])
+  return encode(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},secret,256))
+ }
+ const importKey=k=>crypto.subtle.importKey('raw',decode(k),'AES-GCM',false,['encrypt','decrypt'])
+ async function unlock(record,name,k){
+  const key=await importKey(k)
+  try{
+   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:record.iv,additionalData:enc.encode(name)},key,record.data)
+   return JSON.parse(new TextDecoder().decode(plain))
+  }catch{throw Error('Usuario o contraseña incorrectos.')}
+ }
+ async function commit(name,k,salt,value,revision=0,migrate=false){
+  const key=await importKey(k),iv=random(12)
+  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(name)},key,enc.encode(JSON.stringify(value)))
+  const db=await open()
+  return new Promise((resolve,reject)=>{
+   const tx=db.transaction(migrate?['accounts','moves']:['accounts'],'readwrite')
+   const store=tx.objectStore('accounts')
+   const request=store.get(name)
+   request.onsuccess=()=>{
+    if((request.result?.revision||0)!==revision||revision&&!valid()){tx.abort();return}
+    store.put({salt,iv,data,revision:revision+1},name)
+    // El alta cifrada y el traslado del historial anterior se confirman juntos.
+    if(migrate)tx.objectStore('moves').clear()
+   }
+   tx.onabort=()=>reject(tx.error||Error('La cuenta cambió en otra pestaña. Actualizá y volvé a intentar.'))
+   tx.oncomplete=()=>resolve()
+  })
+ }
+ async function access(write,fn){
+  if(!valid())throw Error('Ingresá a tu cuenta.')
+  const record=await read(user)
+  const value=await unlock(record,user,session.key)
+  const result=fn(value)
+  if(write)await commit(user,session.key,record.salt,value,record.revision)
+  return result
+ }
+ function leave(){
+  sessionStorage.removeItem(sessionId)
+  session=null
+  document.body.hidden=true
+  location.replace('./index.html')
+ }
+ if(user){
+  const check=()=>{if(!valid())leave()}
+  window.addEventListener('storage',check)
+  window.addEventListener('pageshow',check)
+ }
+ const stock=!!by('entry')
+ const dialog=document.createElement('dialog')
+ dialog.id='auth'
+ dialog.setAttribute('aria-labelledby','authTitle')
+ dialog.innerHTML=`<form id="authForm">
+ <div class="authTitle"><h2 id="authTitle">Ingresar</h2><button type="button" id="closeAuth" aria-label="Cerrar">×</button></div>
+ <p>Acceso al stock y los despachos de este navegador.</p>
+ <label>Usuario<input id="username" autocomplete="username" required maxlength="40" pattern="[A-Za-z0-9._\\-]{3,40}" title="Usá de 3 a 40 letras, números, puntos, guiones o guiones bajos"></label>
+ <label>Contraseña<input id="password" type="password" autocomplete="current-password" required></label>
+ <label id="repeatLabel" hidden>Repetí la contraseña<input id="repeat" type="password" autocomplete="new-password"></label>
+ <p id="authError" class="error" role="alert"></p>
+ <button class="primary" id="submitAuth">Ingresar</button><button type="button" id="switchAuth">Crear cuenta</button>
+ <small>Los datos se guardan solo en este navegador. Guardá tu contraseña y una copia de respaldo.</small></form>`
+ document.body.append(dialog)
+ let mode='login'
+ function switchMode(next){
+  mode=next
+  const login=mode==='login',setup=mode==='setup'
+  by('authTitle').textContent=login?'Ingresar':setup?'Elegí tu nueva contraseña':'Crear cuenta'
+  by('submitAuth').textContent=login?'Ingresar':setup?'Activar cuenta':'Crear cuenta'
+  by('username').readOnly=setup
+  by('repeatLabel').hidden=login
+  by('repeat').required=!login
+  by('password').autocomplete=login?'current-password':'new-password'
+  by('password').minLength=login?1:10
+  by('password').placeholder=login?'':'Mínimo 10 caracteres'
+  by('password').value=by('repeat').value=by('authError').textContent=''
+  by('switchAuth').textContent=login?'Crear cuenta':'Volver al ingreso'
+  if(setup)by('password').focus()
+ }
+ by('switchAuth').onclick=()=>switchMode(mode==='login'?'register':'login')
+ by('closeAuth').onclick=()=>dialog.close()
+ dialog.onclose=()=>{if(stock)location.replace('./index.html');else switchMode('login')}
+ by('authForm').onsubmit=async e=>{
+  e.preventDefault()
+  const name=by('username').value.toLowerCase(),pass=by('password').value,action=mode
+  const submit=by('submitAuth')
+  submit.disabled=by('switchAuth').disabled=true
+  by('authError').textContent=''
+  try{
+   if(!crypto.subtle)throw Error('Para acceder a tu cuenta, abrí el sitio con HTTPS.')
+   const record=await read(name)
+   let key
+   if(action==='login'){
+    if(!record&&name===admin&&await derive(pass,decode('S047s5K/PviUjNNrfsN4NA=='))==='F3iIlm7Ji5NNpK7cZNI97yvmHJUEt5iY10dPCGr4pF4='){
+     switchMode('setup')
+     return
+    }
+    if(!record)throw Error('Usuario o contraseña incorrectos.')
+    key=await derive(pass,record.salt)
+    await unlock(record,name,key)
+   }else{
+    if(record||name===admin&&action!=='setup')throw Error('Ese usuario ya existe. Ingresá con tu contraseña.')
+    if(pass!==by('repeat').value||pass.length<10||pass.toLowerCase()===name)throw Error('Usá una contraseña distinta del usuario, de al menos 10 caracteres, y repetila igual.')
+    const salt=random(16)
+    key=await derive(pass,salt)
+    const legacy=action==='setup'
+    const moves=legacy?await read(name,true):[]
+    if(moves.length&&!confirm('Se encontraron '+moves.length+' registros anteriores en este navegador. ¿Trasladarlos a la cuenta '+name+' y protegerlos con la nueva contraseña?'))return
+    await commit(name,key,salt,{moves,profile:{},high:legacy?Number(localStorage.getItem('calculadorasem.lastTicket'))||0:0},0,legacy)
+   }
+   sessionStorage.setItem(sessionId,JSON.stringify({user:name,key,epoch:localStorage.getItem(epoch(name))}))
+   window.dispatchEvent(new Event('seed-login'))
+   location.reload()
+  }catch(err){by('authError').textContent=err.message}
+  finally{submit.disabled=by('switchAuth').disabled=false}
+ }
+ if(!user){
+  if(stock||location.search.includes('hoja='))dialog.showModal()
+  if(!stock)by('signIn').onclick=()=>dialog.showModal()
+ }else{
+  document.body.classList.add('signed')
+  if(stock)document.querySelector('main').hidden=false
+  by('logout').onclick=()=>{localStorage.setItem(epoch(user),crypto.randomUUID());leave()}
+ }
+ return {user,access}
+})()
+</script>
 <script>
 // Stock en gramos enteros. El historial es la fuente de los saldos.
 const Inventory=(()=>{
@@ -258,12 +476,6 @@ const Inventory=(()=>{
   const n=Math.round(Number(x.replaceAll('.','').replace(',','.'))*1000)
   return Number.isSafeInteger(n)?n:0
  }
- const db=new Promise((resolve,reject)=>{
-  const req=indexedDB.open('calculadorasem.stock',1)
-  req.onupgradeneeded=()=>req.result.createObjectStore('moves',{keyPath:'id'})
-  req.onsuccess=()=>resolve(req.result)
-  req.onerror=()=>reject(req.error)
- })
  const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('calculadorasem.stock'):null
  const watch=fn=>{
   channel?.addEventListener('message',fn)
@@ -332,16 +544,9 @@ const Inventory=(()=>{
   return transact(pair({id,transfer:id,at:new Date().toISOString(),grain,name,treated:true,g}))
  }
  async function transact(incoming,originals=[],issue=false){
-  const connection=await db
-  return new Promise((resolve,reject)=>{
-   // La lectura de saldo y el alta ocurren dentro de una sola transacción, incluso con varias pestañas.
-   const tx=connection.transaction('moves',incoming?'readwrite':'readonly')
-   const store=tx.objectStore('moves'),request=store.getAll()
-   let result,problem
-   request.onsuccess=()=>{
-    try{
-     const rows=request.result
-     if(!incoming){result=rows;return}
+  const result=await Account.access(!!incoming,data=>{
+     const rows=data.moves
+     if(!incoming)return rows
      const seen=new Map(rows.map(r=>[r.id,r]))
      // Comparar los originales evita sobrescribir cambios hechos en otra pestaña.
      for(const old of originals){
@@ -349,9 +554,7 @@ const Inventory=(()=>{
        throw Error('Otro registro cambió en una pestaña distinta. Cancelá y revisá la selección.')
       seen.delete(old.id)
      }
-     // El contador se lee bajo el bloqueo de escritura de IndexedDB.
-     const counterKey='calculadorasem.lastTicket'
-     let high=Number(localStorage.getItem(counterKey))||0
+     let high=data.high||0
      for(const r of rows)if(r.order)high=Math.max(high,r.order.no)
      if(issue){
       const order=incoming[0].order
@@ -376,16 +579,13 @@ const Inventory=(()=>{
      orders(seen.values())
      const totals=balances(seen.values())
      for(const item of totals.values())if(item.g<0)throw Error('Stock insuficiente para '+label(item)+'.')
-     for(const old of originals)store.delete(old.id)
-     for(const r of additions)store.add(r)
+     data.moves=[...seen.values()]
      for(const r of additions)if(r.order)high=Math.max(high,r.order.no)
-     if(high)localStorage.setItem(counterKey,String(high))
-     result=issue?incoming[0]:originals.length||additions.length
-    }catch(e){problem=e;tx.abort()}
-   }
-   tx.onabort=()=>reject(problem||tx.error||Error('No se guardó el movimiento.'))
-   tx.oncomplete=()=>{if(incoming&&result)channel?.postMessage('changed');resolve(result)}
+     data.high=high
+     return issue?incoming[0]:originals.length||additions.length
   })
+  if(incoming&&result)channel?.postMessage('changed')
+  return result
  }
  const save=r=>transact([{...r,id:crypto.randomUUID(),at:new Date().toISOString()}])
  const issue=move=>transact([{...move,id:crypto.randomUUID(),at:new Date().toISOString()}],[],true)
@@ -460,7 +660,7 @@ let surplus=bags*capacity-total
 let balance=surplus<=Number.EPSILON*total*4?'Sin sobrante':surplus<0.005?'Sobrante menor a 0,01 kg':'Sobrante de '+fmt(surplus)+' kg'
 el('dispatch').textContent=valid?(automatic&&Number.isInteger(capacity*10)?autoWeight(capacity):fmt(capacity,3))+' kg c/u · '+fmt(bags*capacity,3)+' kg a despachar · '+balance:''
 for(let [id,v,dec,unit] of [['t',K*A,2,''],['h',H,0,''],['m',M,4,''],['k',K,2,' kg/ha'],['e',100/M,2,' cm'],['n',H*A,0,'']])el(id).textContent=fmt(v,dec)+unit
-el('msg').textContent=document.querySelector('form:first-of-type input:invalid')?'Ingresá valores mayores que cero. Usá coma para los decimales.':''
+el('msg').textContent=document.querySelector('#sowing input:invalid')?'Ingresá valores mayores que cero. Usá coma para los decimales.':''
 }
 function select(i,v){
 mode=i;exact=v>0&&isFinite(v)?v:null
@@ -471,7 +671,7 @@ el('d').setCustomValidity('')
 calc()
 }
 buttons.forEach((b,i)=>b.onclick=()=>{if(i!==mode)select(i,i?M:H)})
-document.querySelectorAll('form:first-of-type input').forEach(f=>{f.onfocus=()=>f.select();f.oninput=()=>{if(f.id==='d')exact=null;if(f.id==='b')automatic=false;calc()}})
+document.querySelectorAll('#sowing input').forEach(f=>{f.onfocus=()=>f.select();f.oninput=()=>{if(f.id==='d')exact=null;if(f.id==='b')automatic=false;calc()}})
 let values={rate:'42',pms:'170'}
 function showWeight(){
 weightButtons.forEach(button=>button.setAttribute('aria-pressed',button.dataset.method===method))
@@ -521,7 +721,7 @@ el('copyQty').onclick=()=>{
 }
 function readyToPrint(){
  preparePrint()
- for(const form of document.forms){
+ for(const form of [el('sowing'),el('delivery')]){
   if(!form.reportValidity())return false
  }
  return true
@@ -545,6 +745,7 @@ el('printTicket').addEventListener('click',()=>{
 calc()
 // Un único diseño A4 para la impresión, la reimpresión y el PDF.
 function preparePrint(){
+ if(!Account.user)return
  calc()
  const page=el('receipt')
  page.replaceChildren()
@@ -708,7 +909,7 @@ let requested=new URLSearchParams(location.search).get('hoja')
 function reprintSheet(move){
  const url=new URL(location.href)
  url.search='?hoja='+move.order.no+'&imprimir=1'
- window.open(url.href,'_blank','noopener')
+ window.open(url.href,'_blank')
 }
 function chooseSheet(group){
  if(group.moves.length===1)return reprintSheet(group.moves[0])
@@ -723,13 +924,27 @@ function chooseSheet(group){
  }))
  el('sheets').showModal()
 }
+const dayOf=date=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')
+let orderPage=1,followToday=true
 function renderOrders(){
- const list=[...groups.values()].filter(o=>o.left>0).sort((a,b)=>b.root-a.root)
- el('pending').hidden=!list.length
+ if(followToday)el('pendingDay').value=dayOf(new Date())
+ const day=el('pendingDay').value
+ const list=[...groups.values()].filter(o=>o.left>0&&o.moves.some(r=>dayOf(new Date(r.at))===day)).sort((a,b)=>b.root-a.root)
+ const size=Number(el('limit').value),pages=Math.max(1,Math.ceil(list.length/size))
+ orderPage=Math.min(pages,Math.max(1,orderPage))
+ el('pending').hidden=false
+ el('pageInfo').textContent=list.length+(list.length===1?' pendiente':' pendientes')+' · Página '+orderPage+' de '+pages
+ el('prev').disabled=orderPage===1
+ el('next').disabled=orderPage===pages
  el('pendingSum').textContent=kgText(list.reduce((sum,o)=>sum+o.left,0))+' por retirar'
  const body=el('pendingRows')
  body.replaceChildren()
- for(const group of list){
+ if(!list.length){
+  const empty=body.insertRow().insertCell()
+  empty.colSpan=8
+  empty.textContent='No hay órdenes pendientes con retiros en esta fecha.'
+ }
+ for(const group of list.slice((orderPage-1)*size,orderPage*size)){
   const r=group.moves.at(-1)
   const tr=body.insertRow()
   const cells=[num(group.root),r.farm+' / '+r.lot,r.contractor,Inventory.label(r),kgText(group.total),kgText(group.total-group.left),kgText(group.left)]
@@ -903,7 +1118,98 @@ register.onclick=async()=>{
  }catch(e){feedback(e.message,true)}
  finally{recording=false;register.disabled=false}
 }
-Inventory.watch(loadStock)
+window.addEventListener('seed-login',()=>{
+ sessionStorage.setItem('calculadorasem.plan',JSON.stringify({...snapshot(),values}))
+})
+if(Account.user){
+ const rawPlan=sessionStorage.getItem('calculadorasem.plan')
+ sessionStorage.removeItem('calculadorasem.plan')
+ if(rawPlan&&!requested){
+  const plan=JSON.parse(rawPlan)
+  method=plan.method
+  values=plan.values
+  automatic=plan.automatic
+  showWeight()
+  for(const id of ['s','a','b','d'])el(id).value=plan[id]
+  select(plan.mode,plan.exact)
+  el('d').value=plan.d
+  calc()
+ }
+ el('prev').onclick=()=>{orderPage--;renderOrders()}
+ el('next').onclick=()=>{orderPage++;renderOrders()}
+ el('limit').onchange=()=>{orderPage=1;renderOrders()}
+ el('pendingDay').onchange=()=>{orderPage=1;followToday=!el('pendingDay').value;renderOrders()}
+ el('today').onclick=()=>{orderPage=1;followToday=true;renderOrders()}
+ setInterval(()=>{if(followToday&&el('pendingDay').value!==dayOf(new Date()))el('today').click()},30000)
+ Inventory.watch(loadStock)
+}
+
+if(Account.user){
+ el('profileButton').title='Perfil · '+Account.user
+ const fields={farm:'Campos o estancias',lot:'Lotes',contractor:'Contratistas',operator:'Tolveros',sender:'Despachantes'}
+ const profile=el('profileDialog')
+ const editors={}
+ for(const [id,title] of Object.entries(fields)){
+  const label=document.createElement('label'),input=document.createElement('textarea')
+  label.textContent=title
+  input.rows=3
+  input.maxLength=10000
+  input.id='preset-'+id
+  input.placeholder=id==='lot'?'Baguales | 4':'Una opción por línea'
+  editors[id]=input
+  label.append(input)
+  el('presets').append(label)
+  const options=document.createElement('datalist')
+  options.id='choices-'+id
+  el(id).setAttribute('list',options.id)
+  document.body.append(options)
+ }
+ let saved={}
+ function suggest(){
+  for(const id of Object.keys(fields)){
+   const options=el('choices-'+id)
+   const names=(saved[id]||[]).flatMap(name=>{
+    if(id!=='lot'||!name.includes('|'))return [name]
+    const [farm,lot]=name.split('|').map(v=>v.trim())
+    return farm.toLowerCase()===el('farm').value.trim().toLowerCase()?[lot]:[]
+   })
+   options.replaceChildren(...[...new Set(names)].map(name=>new Option(name,name)))
+  }
+ }
+ async function refreshProfile(){
+  saved=await Account.access(false,data=>data.profile)
+  suggest()
+ }
+ el('farm').addEventListener('input',suggest)
+ el('delivery').addEventListener('reset',()=>queueMicrotask(suggest))
+ el('profileTitle').textContent='Perfil · '+Account.user
+ el('profileButton').onclick=async()=>{
+  el('profileError').textContent=''
+  await refreshProfile()
+  for(const id of Object.keys(fields))editors[id].value=(saved[id]||[]).join('\n')
+  profile.showModal()
+ }
+ el('closeProfile').onclick=()=>profile.close()
+ el('profileForm').onsubmit=async e=>{
+  e.preventDefault()
+  try{
+   const next={}
+   for(const id of Object.keys(fields)){
+    next[id]=[...new Set(editors[id].value.split('\n').map(s=>s.trim()).filter(Boolean))]
+    for(const line of next[id]){
+     const parts=id==='lot'?line.split('|').map(s=>s.trim()):[line]
+     if(parts.length>2||parts.some(s=>!s)||parts.at(-1).length>el(id).maxLength)throw Error('Revisá la longitud o el formato en '+fields[id]+'.')
+     if(parts.length===2&&!next.farm.includes(parts[0]))next.farm.push(parts[0])
+    }
+   }
+   await Account.access(true,data=>{data.profile=next})
+   saved=next
+   suggest()
+   profile.close()
+  }catch(err){el('profileError').textContent=err.message}
+ }
+ refreshProfile().catch(err=>feedback(err.message,true))
+}
 </script>
 </body>
 </html>

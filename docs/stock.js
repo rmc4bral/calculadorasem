@@ -61,7 +61,7 @@ function table(id,records,empty){
     const link=make('a',row[3])
     link.href='./index.html?hoja='+ticket.no
     link.target='_blank'
-    link.rel='noopener'
+    link.rel='opener'
     link.title='Abrir comprobante'
     tr.cells[3].replaceChildren(link)
    }
@@ -406,4 +406,4 @@ get('conversion').onsubmit=async e=>{
  }catch(error){conversionStatus(error.message,true)}
  finally{busy=false;await refresh()}
 }
-Inventory.watch(refresh)
+if(Account.user){get('stockUser').textContent=Account.user;Inventory.watch(refresh)}

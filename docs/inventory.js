@@ -11,12 +11,6 @@ const Inventory=(()=>{
   const n=Math.round(Number(x.replaceAll('.','').replace(',','.'))*1000)
   return Number.isSafeInteger(n)?n:0
  }
- const db=new Promise((resolve,reject)=>{
-  const req=indexedDB.open('calculadorasem.stock',1)
-  req.onupgradeneeded=()=>req.result.createObjectStore('moves',{keyPath:'id'})
-  req.onsuccess=()=>resolve(req.result)
-  req.onerror=()=>reject(req.error)
- })
  const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('calculadorasem.stock'):null
  const watch=fn=>{
   channel?.addEventListener('message',fn)
@@ -85,16 +79,9 @@ const Inventory=(()=>{
   return transact(pair({id,transfer:id,at:new Date().toISOString(),grain,name,treated:true,g}))
  }
  async function transact(incoming,originals=[],issue=false){
-  const connection=await db
-  return new Promise((resolve,reject)=>{
-   // La lectura de saldo y el alta ocurren dentro de una sola transacción, incluso con varias pestañas.
-   const tx=connection.transaction('moves',incoming?'readwrite':'readonly')
-   const store=tx.objectStore('moves'),request=store.getAll()
-   let result,problem
-   request.onsuccess=()=>{
-    try{
-     const rows=request.result
-     if(!incoming){result=rows;return}
+  const result=await Account.access(!!incoming,data=>{
+     const rows=data.moves
+     if(!incoming)return rows
      const seen=new Map(rows.map(r=>[r.id,r]))
      // Comparar los originales evita sobrescribir cambios hechos en otra pestaña.
      for(const old of originals){
@@ -102,9 +89,7 @@ const Inventory=(()=>{
        throw Error('Otro registro cambió en una pestaña distinta. Cancelá y revisá la selección.')
       seen.delete(old.id)
      }
-     // El contador se lee bajo el bloqueo de escritura de IndexedDB.
-     const counterKey='calculadorasem.lastTicket'
-     let high=Number(localStorage.getItem(counterKey))||0
+     let high=data.high||0
      for(const r of rows)if(r.order)high=Math.max(high,r.order.no)
      if(issue){
       const order=incoming[0].order
@@ -129,16 +114,13 @@ const Inventory=(()=>{
      orders(seen.values())
      const totals=balances(seen.values())
      for(const item of totals.values())if(item.g<0)throw Error('Stock insuficiente para '+label(item)+'.')
-     for(const old of originals)store.delete(old.id)
-     for(const r of additions)store.add(r)
+     data.moves=[...seen.values()]
      for(const r of additions)if(r.order)high=Math.max(high,r.order.no)
-     if(high)localStorage.setItem(counterKey,String(high))
-     result=issue?incoming[0]:originals.length||additions.length
-    }catch(e){problem=e;tx.abort()}
-   }
-   tx.onabort=()=>reject(problem||tx.error||Error('No se guardó el movimiento.'))
-   tx.oncomplete=()=>{if(incoming&&result)channel?.postMessage('changed');resolve(result)}
+     data.high=high
+     return issue?incoming[0]:originals.length||additions.length
   })
+  if(incoming&&result)channel?.postMessage('changed')
+  return result
  }
  const save=r=>transact([{...r,id:crypto.randomUUID(),at:new Date().toISOString()}])
  const issue=move=>transact([{...move,id:crypto.randomUUID(),at:new Date().toISOString()}],[],true)
