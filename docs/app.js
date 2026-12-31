@@ -15,13 +15,16 @@ function copyAmount(){
 }
 let method='rate'
 let mode=0,exact=null,H,M
-function read(id){
-let input=el(id),x=input.value.trim()
+function parsed(id,value,mode){
+let x=value.trim()
 if(x.includes(',')||(id==='b'||id==='d'&&!mode)&&/^\d{1,3}(\.\d{3})+$/.test(x)){
 if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(x))x=x.replaceAll('.','')
 x=x.replace(',','.')
 }
-let v=/^\d*\.?\d+$/.test(x)?Number(x):NaN
+return /^\d*\.?\d+$/.test(x)?Number(x):NaN
+}
+function read(id){
+const input=el(id),v=parsed(id,input.value,mode)
 input.setCustomValidity(v>0&&isFinite(v)?'':'Ingresá un número positivo')
 return input.validity.valid?v:NaN
 }
@@ -46,11 +49,19 @@ function bagWeight(total){
  return weight?weight/1000:NaN
 }
 el('autoBag').onclick=()=>{automatic=true;calc()}
+function sowingResults(D,S,P,A,mode,method){
+ const h=mode?D*1e6/S:D,m=mode?D:D*S/1e6
+ const k=method==='rate'?P:h*P/1e6
+ return {h,m,k,t:k*A,e:100/m,n:h*A}
+}
+function formatted({h,m,k,t,e,n}){
+ return {h:fmt(h,0),m:fmt(m,4),k:fmt(k)+' kg/ha',t:fmt(t),e:fmt(e)+' cm',n:fmt(n,0)}
+}
 function calc(){
-let D=exact??read('d'),S=read('s'),P=read('p'),A=read('a')
-H=mode?D*1e6/S:D;M=mode?D:D*S/1e6
-let K=method==='rate'?P:H*P/1e6
-let total=K*A, capacity=bagWeight(total), ratio=total/capacity
+const results=sowingResults(exact??read('d'),read('s'),read('p'),read('a'),mode,method)
+H=results.h
+M=results.m
+let total=results.t, capacity=bagWeight(total), ratio=total/capacity
 let bags=Math.ceil(ratio-Number.EPSILON*ratio*3)
 let valid=Number.isSafeInteger(bags)&&bags>0
 el('bags').textContent=valid?fmt(bags,0):'—'
@@ -64,7 +75,7 @@ updateDelivery()
 let surplus=bags*capacity-total
 let balance=surplus<=Number.EPSILON*total*4?'Sin sobrante':surplus<0.005?'Sobrante menor a 0,01 kg':'Sobrante de '+fmt(surplus)+' kg'
 el('dispatch').textContent=valid?(automatic&&Number.isInteger(capacity*10)?autoWeight(capacity):fmt(capacity,3))+' kg c/u · '+fmt(bags*capacity,3)+' kg a despachar · '+balance:''
-for(let [id,v,dec,unit] of [['t',K*A,2,''],['h',H,0,''],['m',M,4,''],['k',K,2,' kg/ha'],['e',100/M,2,' cm'],['n',H*A,0,'']])el(id).textContent=fmt(v,dec)+unit
+for(const [id,value] of Object.entries(formatted(results)))el(id).textContent=value
 el('msg').textContent=document.querySelector('#sowing input:invalid')?'Ingresá valores mayores que cero. Usá coma para los decimales.':''
 }
 function select(i,v){
@@ -132,11 +143,14 @@ function readyToPrint(){
  return true
 }
 el('printTicket').addEventListener('click',()=>{
- if(!readyToPrint())return
+ if(readyToPrint())printReceipt()
+})
+function printReceipt(){
  let started=false
  const onStart=()=>{started=true}
  window.addEventListener('beforeprint',onStart,{once:true})
  try{
+  printingPrepared=true
   window.print()
   setTimeout(()=>{
    window.removeEventListener('beforeprint',onStart)
@@ -145,13 +159,15 @@ el('printTicket').addEventListener('click',()=>{
  }catch{
   window.removeEventListener('beforeprint',onStart)
   el('actual').textContent='El navegador bloqueó la impresión. Usá Descargar PDF.'
- }
-})
+ }finally{printingPrepared=false}
+}
+let printingPrepared=false
 calc()
 // Un único diseño A4 para la impresión, la reimpresión y el PDF.
-function preparePrint(){
+function preparePrint(saved=null){
  if(!Account.user)return
- calc()
+ if(!saved)calc()
+ const receipt=saved||ticket
  const page=el('receipt')
  page.replaceChildren()
  const ink='#192b29',muted='#516160',green='#165d4f'
@@ -193,16 +209,20 @@ function preparePrint(){
    }
   })
  }
- const now=ticket?new Date(ticket.at):new Date()
- const root=ticket?.order.root??active?.root
- const info=ticket||products.get(el('variety').value)
- const value=id=>el(id).value.trim()
- const output=id=>el(id).textContent
+ const now=receipt?new Date(receipt.at):new Date()
+ const root=receipt?.order.root??active?.root
+ const info=receipt||products.get(el('variety').value)
+ // Una reimpresión lee el plan histórico sin modificar el formulario actual.
+ const plan=saved?.order.plan
+ const value=id=>saved?String(plan[id]??saved[id]??'').trim():el(id).value.trim()
+ const number=id=>parsed(id,value(id),plan.mode)
+ const results=saved?formatted(sowingResults(plan.exact??number('d'),number('s'),number('p'),number('a'),plan.mode,plan.method)):null
+ const output=id=>results?results[id]:el(id).textContent
  const per=Inventory.grams(value('b'))
  const entered=Inventory.grams(value('quantity'))
- const amount=ticket?-ticket.g:el('unit').value==='bags'?Math.round(entered*per/1000):entered
- const total=ticket?.order.total??active?.total??Math.max(target(),amount||0)
- const previous=ticket?.order.previous??active?.left??total
+ const amount=receipt?-receipt.g:el('unit').value==='bags'?Math.round(entered*per/1000):entered
+ const total=receipt?.order.total??active?.total??Math.max(target(),amount||0)
+ const previous=receipt?.order.previous??active?.left??total
  const due=previous-(amount||0)
  function bags(g){
   if(!per||!g||g%per)return ''
@@ -210,7 +230,7 @@ function preparePrint(){
  }
  const title='ORDEN DE DESPACHO'+(root?' N° '+receiptNumber(root):'')
  text(title,42,62,17,389,ink,false,true)
- text(ticket?'Hoja N° '+receiptNumber(ticket.order.no):'Borrador '+draft+' · Sin registrar',42,82,10,350,muted)
+ text(receipt?'Hoja N° '+receiptNumber(receipt.order.no):'Borrador '+draft+' · Sin registrar',42,82,10,350,muted)
  text(now.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'}),553,53,11,110,ink,true)
  text(now.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),553,70,10,100,muted,true)
  line(97,42,553,.8,green)
@@ -245,7 +265,7 @@ function preparePrint(){
   text('Firma y aclaración',x,782,10,235,muted)
  })
 }
-window.addEventListener('beforeprint',preparePrint)
+window.addEventListener('beforeprint',()=>{if(!printingPrepared)preparePrint()})
 
 el('pdfTicket').addEventListener('click',async()=>{
  if(!readyToPrint())return
@@ -311,10 +331,16 @@ function feedback(message,error=false){
  el('feedback').classList.toggle('warning',error)
 }
 let requested=new URLSearchParams(location.search).get('hoja')
+function previousBalance(group,r){
+ return group.total+group.moves.filter(m=>m.order.no<r.order.no).reduce((s,m)=>s+m.g,0)
+}
 function reprintSheet(move){
- const url=new URL(location.href)
- url.search='?hoja='+move.order.no+'&imprimir=1'
- window.open(url.href,'_blank')
+ const group=groups.get(move.order.root)
+ const current=group?.moves.find(m=>m.id===move.id)
+ if(!current)return feedback('La hoja ya no está disponible.',true)
+ const previous=previousBalance(group,current)
+ preparePrint({...current,order:{...current.order,previous}})
+ printReceipt()
 }
 function chooseSheet(group){
  if(group.moves.length===1)return reprintSheet(group.moves[0])
@@ -386,7 +412,7 @@ function openOrder(group,receipt=null){
  active=group
  ticket=receipt
  if(ticket){
-  const previous=group.total+group.moves.filter(m=>m.order.no<r.order.no).reduce((s,m)=>s+m.g,0)
+  const previous=previousBalance(group,r)
   ticket={...r,order:{...r.order,previous}}
  }
  recorded=!!ticket
@@ -444,7 +470,7 @@ async function loadStock(){
    if(ticket){
     const r=group?.moves.find(m=>m.id===ticket.id)
     if(r){
-     const previous=group.total+group.moves.filter(m=>m.order.no<r.order.no).reduce((s,m)=>s+m.g,0)
+     const previous=previousBalance(group,r)
      if(JSON.stringify(ticket)!==JSON.stringify(r)||previous!==ticket.order.previous)openOrder(group,{...r,order:{...r.order,previous}})
     }else{el('delivery').reset();calc()}
    }else if(!group?.left||group.left!==active.left||JSON.stringify(active.moves)!==JSON.stringify(group.moves)){

@@ -61,8 +61,6 @@ function table(id,records,empty){
    if(ticket){
     const link=make('a',row[3])
     link.href='./index.html?hoja='+ticket.no
-    link.target='_blank'
-    link.rel='opener'
     link.title='Abrir comprobante'
     tr.cells[3].replaceChildren(link)
    }
