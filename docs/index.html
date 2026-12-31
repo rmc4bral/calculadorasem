@@ -3,7 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Semia · Gestión de Semillas</title>
+  <script>
+if(location.hostname==='semia.acopia.app'){
+ const base=document.createElement('base')
+ base.href='/docs/'
+ document.head.append(base)
+}
+</script>
+<title>Semia · Gestión de Semillas</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg">
   <link rel="stylesheet" href="./ui.css?v=7">
   <link rel="stylesheet" href="./styles.css?v=17">
@@ -83,7 +90,7 @@
 <div id="presets"></div><small>Para asociar lotes a un campo, escribí una línea por lote. Ejemplo: Baguales | 4</small>
 <p id="profileError" role="alert" class="error"></p><button class="primary">Guardar perfil</button></form></dialog>
 <script src="./suggestions.js?v=2"></script>
-<script src="./account.js?v=5"></script>
+<script src="./account.js?v=6"></script>
 <script src="./inventory.js?v=5"></script>
 <script src="./app.js?v=17"></script>
 <script src="./privacy.js?v=2"></script></body>

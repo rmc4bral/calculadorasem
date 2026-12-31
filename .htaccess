@@ -1,0 +1,5 @@
+RewriteEngine On
+RewriteRule ^(despacho|registro)/$ /$1 [R=302,L]
+RewriteRule ^basededatos/?$ /registro [R=302,L]
+RewriteRule ^despacho$ index.html [L]
+RewriteRule ^registro$ registro.html [L]

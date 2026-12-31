@@ -1,5 +1,8 @@
 // Las cuentas y las claves de sesión se limitan a este navegador.
 const Account=(()=>{
+ const hosted=location.hostname==='semia.acopia.app'
+ const home=hosted?'/':'./index.html'
+ const dispatch=hosted?'/despacho':'./index.html'
  const rememberId='calculadorasem.remember',savedKey=':remembered-key'
  const sessionId='calculadorasem.session',admin='rmaldonado'
  const by=id=>document.getElementById(id)
@@ -123,7 +126,7 @@ const Account=(()=>{
   sessionStorage.removeItem(sessionId)
   session=null
   document.body.hidden=true
-  location.replace('./index.html')
+  location.replace(home)
  }
  if(user){
   const check=()=>{
@@ -138,6 +141,13 @@ const Account=(()=>{
   window.addEventListener('pageshow',check)
  }
  const stock=!!by('entry')
+ const privateRoute=stock||(hosted&&location.pathname==='/despacho')||new URLSearchParams(location.search).has('hoja')
+ if(hosted){
+  const path=stock?'/registro':user||privateRoute?dispatch:home
+  if(location.pathname!==path)history.replaceState(null,'',path+location.search+location.hash)
+  if(stock)document.querySelector('.tools a').href=dispatch
+  else by('stockLink').href='/registro'
+ }
  const dialog=document.createElement('dialog')
  dialog.id='auth'
  dialog.setAttribute('aria-labelledby','authTitle')
@@ -255,7 +265,7 @@ const Account=(()=>{
  }
  by('switchAuth').onclick=()=>switchMode(mode==='login'?'register':'login')
  by('closeAuth').onclick=()=>dialog.close()
- dialog.onclose=()=>{if(stock)location.replace('./index.html');else switchMode('login')}
+ dialog.onclose=()=>{if(privateRoute)location.replace(home);else switchMode('login')}
  by('authForm').onsubmit=async e=>{
   e.preventDefault()
   const name=by('username').value.toLowerCase(),pass=by('password').value,action=mode
@@ -302,7 +312,7 @@ const Account=(()=>{
   finally{submit.disabled=by('switchAuth').disabled=false}
  }
  if(!user){
-  if(stock||location.search.includes('hoja='))dialog.showModal()
+  if(privateRoute)dialog.showModal()
   if(!stock)by('signIn').onclick=()=>dialog.showModal()
  }else{
   document.body.classList.add('signed')
@@ -317,5 +327,5 @@ const Account=(()=>{
    }finally{leave()}
   }
  }
- return {user,access}
+ return {user,access,dispatch}
 })()

@@ -60,7 +60,7 @@ function table(id,records,empty){
    const ticket=filtered[tr.sectionRowIndex].order
    if(ticket){
     const link=make('a',row[3])
-    link.href='./index.html?hoja='+ticket.no
+    link.href=Account.dispatch+'?hoja='+ticket.no
     link.title='Abrir comprobante'
     tr.cells[3].replaceChildren(link)
    }
