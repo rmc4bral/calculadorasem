@@ -9,6 +9,7 @@
 @media screen{
  main{--gap:clamp(9px,1vw,18px);--pad:clamp(14px,1.5vw,27px);width:93%;margin:0 auto}
  header{height:clamp(64px,12vh,124px);margin:0}
+ header h1 small{display:block;margin-top:1px;font-size:clamp(12px,.85vw,15px);font-weight:500;letter-spacing:0;color:var(--sub)}
  header>svg{width:clamp(28px,2.3vw,42px);height:auto;fill:var(--accent)}
  header button,#stockLink{padding:0;width:35px;height:35px}
  header button svg,#stockLink svg{width:19px;height:19px}

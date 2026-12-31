@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Calculadora de siembra</title>
+  <title>Semia · Gestión de Semillas</title>
   <style>@media screen{
  :root{--ink:#192427;--sub:#526267;--line:#203c471f;--edge:#2b434e31;--accent:#146450;--glass:rgba(255,255,255,.69);--pane:blur(22px) saturate(130%);--shadow:0 2px 5px #243b4c06, inset 0 1px 0 #ffffffc9}
  *{box-sizing:border-box}
@@ -138,6 +138,7 @@
 @media screen{
  main{--gap:clamp(9px,1vw,18px);--pad:clamp(14px,1.5vw,27px);width:93%;margin:0 auto}
  header{height:clamp(64px,12vh,124px);margin:0}
+ header h1 small{display:block;margin-top:1px;font-size:clamp(12px,.85vw,15px);font-weight:500;letter-spacing:0;color:var(--sub)}
  header>svg{width:clamp(28px,2.3vw,42px);height:auto;fill:var(--accent)}
  header button,#stockLink{padding:0;width:35px;height:35px}
  header button svg,#stockLink svg{width:19px;height:19px}
@@ -312,7 +313,7 @@
 
 </head>
 <body>
-<main><header><svg width="43" height="43" viewBox="0 0 44 44" fill="#236142"><path d="M20 39V25Q19 8 41 5Q41 23 24 25V39M20 31Q1 30 2 13Q19 14 20 31"/></svg><h1>Calculadora de siembra</h1>
+<main><header><svg width="43" height="43" viewBox="0 0 44 44" fill="#236142"><path d="M20 39V25Q19 8 41 5Q41 23 24 25V39M20 31Q1 30 2 13Q19 14 20 31"/></svg><h1>Semia<small>Gestión de Semillas</small></h1>
 <a id="stockLink" href="./docs/stock.html" target="_blank" rel="opener" title="Stock de semillas (nueva pestaña)" aria-label="Stock de semillas (nueva pestaña)">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/></svg></a>
 <button type="button" id="helpButton" title="Cómo se calcula" aria-label="Cómo se calcula" aria-haspopup="dialog" aria-controls="help" onclick="document.getElementById('help').showModal()">?</button>
@@ -1655,8 +1656,8 @@ if(Account.user){
  panel.id='cookieNotice'
  panel.setAttribute('role','region')
  panel.setAttribute('aria-labelledby','cookieHeading')
- panel.innerHTML=`<div><strong id="cookieHeading">Cookies y almacenamiento local</strong>
- <p>Guardamos en este navegador los datos necesarios para tu cuenta. Si aceptás, también recordaremos cuántas órdenes querés ver por página. No usamos cookies publicitarias. <a href="./docs/cookies.html">Más información</a></p></div>
+ panel.innerHTML=`<div><strong id="cookieHeading">Cookies y privacidad en Semia</strong>
+ <p>Tu cuenta, stock y despachos se guardan en este navegador. Si aceptás, Semia también recordará cuántas órdenes mostrar por página. No usamos cookies publicitarias. <a href="./docs/cookies.html">Más información</a></p></div>
  <div class="cookieActions"><button type="button" id="essentialOnly">Solo necesarias</button><button type="button" id="acceptCookies" class="primary">Aceptar</button></div>`
  document.body.append(panel)
  const settings=document.createElement('button')
